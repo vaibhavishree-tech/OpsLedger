@@ -1,10 +1,21 @@
+<div align="center">
+
+<img src="static/icon.svg" width="88" alt="OpsLedger logo">
+
 # OpsLedger
 
-A support agent that answers from company policy, proposes refunds, and never refunds the same order twice.
+**A support agent that refunds once, never twice.**
 
-**Live app:** https://opsledger-antbox-production.up.railway.app/ (no login, setup or API key needed)
+The LLM proposes. The rules engine decides. Code calculates the amount.<br>
+Only a human click moves money.
 
-> The LLM proposes. The rules engine decides. Code calculates the amount. Only a human click moves money.
+[**Open the live app**](https://opsledger-antbox-production.up.railway.app/) &nbsp;|&nbsp; [Eval results](#eval-results) &nbsp;|&nbsp; [Post-mortem](#post-mortem)
+
+No login, setup or API key needed
+
+<img src="docs/screenshot.png" width="900" alt="OpsLedger answering a policy question, with its execution trace and the orders table">
+
+</div>
 
 ## Try it in two minutes
 
