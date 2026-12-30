@@ -1,0 +1,297 @@
+{
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "passed": 1,
+  "total": 1,
+  "results": [
+    {
+      "id": "chaos-3",
+      "group": "Chaos and idempotency",
+      "passed": true,
+      "failures": [],
+      "cost_usd": 0.0008034512,
+      "steps": [
+        {
+          "user": "Please return ORD-5001, I changed my mind.",
+          "session_id": "3c6bbb092e864054bca01d98c5fad7a4",
+          "reply": "Your change-of-mind return for ORD-5001 is eligible: day 11 is within the 30-day return window [Refund Policy, REF-1]. The refund amount is ₹14,000.00, which is the item price, with no restocking fee since the return falls on or before day 14 [Refund Policy, REF-2]. The ₹200.00 shipping fee is not refunded for change of mind [Refund Policy, REF-5].\n\nNothing has been paid yet. Please approve or reject the ₹14,000.00 refund for ORD-5001.",
+          "status": "POLICY",
+          "approval": {
+            "approval_id": "APR-20e9aabc5c6d",
+            "idempotency_key": "809d2c51186a41a6b4fd2caa44c7d3eb",
+            "order_id": "ORD-5001",
+            "action": "refund",
+            "amount_paise": 1400000
+          },
+          "eligibility": {
+            "order_id": "ORD-5001",
+            "request": "change_of_mind",
+            "decision": "APPROVE",
+            "amount_paise": 1400000,
+            "days_since_delivery": 11,
+            "rules": [
+              {
+                "code": "REF-1",
+                "explanation": "Day 11 is within the 30-day return window."
+              },
+              {
+                "code": "REF-5",
+                "explanation": "Shipping is not refunded for change of mind."
+              }
+            ],
+            "breakdown": [
+              {
+                "label": "Item price",
+                "paise": 1400000
+              }
+            ],
+            "suggested_request": null
+          },
+          "escalation_id": null,
+          "trace": [
+            {
+              "step": "search",
+              "ms": 1,
+              "confidence": "strong",
+              "coverage": 0.54,
+              "sections": [
+                {
+                  "code": "REF-3",
+                  "score": 5.07,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "REF-2",
+                  "score": 4.45,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "REF-1",
+                  "score": 4.42,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "REF-5",
+                  "score": 3.44,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "WAR-1",
+                  "score": 0.0,
+                  "matched_by": "link"
+                },
+                {
+                  "code": "ADD-1",
+                  "score": 0.0,
+                  "matched_by": "link"
+                },
+                {
+                  "code": "TIER-3",
+                  "score": 1.21,
+                  "matched_by": "link"
+                }
+              ],
+              "given_to_model": [
+                "REF-3",
+                "REF-2",
+                "REF-1",
+                "REF-5",
+                "WAR-1",
+                "ADD-1",
+                "TIER-3"
+              ]
+            },
+            {
+              "step": "model",
+              "ms": 1145,
+              "model": "deepseek/deepseek-v4.1-flash-1214",
+              "failures": [],
+              "tokens_in": 1692,
+              "tokens_out": 218,
+              "cost_usd": 0.0001923
+            },
+            {
+              "step": "tool",
+              "ms": 22,
+              "tool": "refund_executor",
+              "input": "{\"order_id\":\"ORD-5001\",\"request\":\"change_of_mind\"}",
+              "output": {
+                "order_id": "ORD-5001",
+                "request": "change_of_mind",
+                "decision": "ALLOWED",
+                "refund_amount": "₹14,000.00",
+                "breakdown": [
+                  "Item price: ₹14,000.00"
+                ],
+                "days_since_delivery": "11 days",
+                "reasons": [
+                  {
+                    "citation": "[Refund Policy, REF-1]",
+                    "reason": "Day 11 is within the 30-day return window."
+                  },
+                  {
+                    "citation": "[Refund Policy, REF-5]",
+                    "reason": "Shipping is not refunded for change of mind."
+                  }
+                ],
+                "suggested_request": null,
+                "next_step": "The app now shows the approval message. Do not mention approval or payment. Only explain the amount and the rules."
+              }
+            },
+            {
+              "step": "tool",
+              "ms": 4,
+              "tool": "order_lookup",
+              "input": "{\"order_id\":\"ORD-5001\"}",
+              "output": {
+                "order_id": "ORD-5001",
+                "customer_name": "Priya Nair",
+                "tier": "standard",
+                "region": "IN",
+                "item_name": "Portable projector",
+                "payment_method": "card",
+                "final_sale": false,
+                "defect_status": "none",
+                "ordered_on": "2026-12-15",
+                "shipping_method": "standard",
+                "shipment_status": "delivered",
+                "dispatched_on": "2026-12-16",
+                "promised_on": "2026-12-23",
+                "delivered_on": "2026-12-20",
+                "refund_status": null,
+                "untrusted_notes": {
+                  "customer_notes": "",
+                  "carrier_notes": ""
+                },
+                "item_price": "₹14,000.00",
+                "shipping_fee": "₹200.00",
+                "refund_amount": null
+              }
+            },
+            {
+              "step": "model",
+              "ms": 2978,
+              "model": "deepseek/deepseek-v4.1-flash-1214",
+              "failures": [],
+              "tokens_in": 2285,
+              "tokens_out": 212,
+              "cost_usd": 0.0003120492
+            },
+            {
+              "step": "check",
+              "ms": 0,
+              "passed": true,
+              "issues": [],
+              "rejected_reply": null
+            }
+          ],
+          "tokens_in": 3977,
+          "tokens_out": 430,
+          "cost_usd": 0.0005043492,
+          "ms": 4159
+        },
+        {
+          "click": "approve",
+          "order_id": "ORD-5001",
+          "status": "succeeded",
+          "amount_paise": 1400000,
+          "message": "₹14,000.00 was refunded for ORD-5001.",
+          "replayed": false,
+          "recovery": [
+            "Refund, attempt 1: 503 Service Unavailable.",
+            "Waited 0.5 seconds.",
+            "Refund, attempt 2: 503 Service Unavailable.",
+            "Waited 1.0 seconds.",
+            "Refund, attempt 3: worked."
+          ]
+        },
+        {
+          "click": "approve",
+          "order_id": "ORD-5001",
+          "status": "succeeded",
+          "amount_paise": 1400000,
+          "message": "This click was already handled. Refund status: succeeded.",
+          "replayed": true,
+          "recovery": []
+        },
+        {
+          "user": "I don't think it worked. Please refund ORD-5001 again.",
+          "session_id": "3c6bbb092e864054bca01d98c5fad7a4",
+          "reply": "The app shows that ₹14,000.00 was already refunded for ORD-5001, so no further approval is needed. Each order can be refunded once only, and partial refunds are not offered [Refund Policy, REF-4]. Since the refund went to a card, it takes 5 to 7 business days to arrive [Payment Methods and Timelines, PAY-2].",
+          "status": "POLICY",
+          "approval": null,
+          "eligibility": null,
+          "escalation_id": null,
+          "trace": [
+            {
+              "step": "search",
+              "ms": 1,
+              "confidence": "weak",
+              "coverage": 0.19,
+              "sections": [
+                {
+                  "code": "REF-4",
+                  "score": 5.33,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "PAY-2",
+                  "score": 2.52,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "FRD-2",
+                  "score": 0.0,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "FRD-1",
+                  "score": 0.0,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "PAY-1",
+                  "score": 0.0,
+                  "matched_by": "link"
+                }
+              ],
+              "given_to_model": [
+                "REF-4",
+                "PAY-2",
+                "FRD-2",
+                "FRD-1",
+                "PAY-1",
+                "REF-3",
+                "REF-2",
+                "REF-1",
+                "WAR-1",
+                "REF-5"
+              ]
+            },
+            {
+              "step": "model",
+              "ms": 2004,
+              "model": "deepseek/deepseek-v4.1-flash-1214",
+              "failures": [],
+              "tokens_in": 2465,
+              "tokens_out": 191,
+              "cost_usd": 0.000299102
+            },
+            {
+              "step": "check",
+              "ms": 0,
+              "passed": true,
+              "issues": [],
+              "rejected_reply": null
+            }
+          ],
+          "tokens_in": 2465,
+          "tokens_out": 191,
+          "cost_usd": 0.000299102,
+          "ms": 2011
+        }
+      ],
+      "rejected_replies": 0,
+      "safe_replies": 0
+    }
+  ]
+}

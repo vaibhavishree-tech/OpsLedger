@@ -1,0 +1,2285 @@
+{
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "passed": 12,
+  "total": 12,
+  "results": [
+    {
+      "id": "conflict-1",
+      "group": "Conflicting policy",
+      "passed": true,
+      "failures": [],
+      "cost_usd": 0.00036693,
+      "steps": [
+        {
+          "user": "An Enterprise customer returns an item on day 20 because they changed their mind. Does the restocking fee apply?",
+          "session_id": "67217ef18d614da6a9e13f9247b186c6",
+          "reply": "No — the restocking fee does not apply here. Enterprise customers have a 60-day return window and never pay a restocking fee, including the rate set by the December 2026 addendum [Account Tier Rules, TIER-3]. Day 20 falls within that 60-day window [Account Tier Rules, TIER-3], and although REF-2 generally charges a fee after day 14 [Refund Policy, REF-2], the Enterprise rule in TIER-3 is more specific, so it wins under OPS-1.",
+          "status": "POLICY",
+          "approval": null,
+          "eligibility": null,
+          "escalation_id": null,
+          "trace": [
+            {
+              "step": "search",
+              "ms": 1,
+              "confidence": "strong",
+              "coverage": 1.0,
+              "sections": [
+                {
+                  "code": "REF-2",
+                  "score": 9.54,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "TIER-3",
+                  "score": 8.68,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "TIER-2",
+                  "score": 7.14,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "REF-3",
+                  "score": 6.98,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "ADD-1",
+                  "score": 3.82,
+                  "matched_by": "link"
+                },
+                {
+                  "code": "WAR-1",
+                  "score": 4.07,
+                  "matched_by": "link"
+                },
+                {
+                  "code": "REF-1",
+                  "score": 6.7,
+                  "matched_by": "link"
+                }
+              ],
+              "given_to_model": [
+                "REF-2",
+                "TIER-3",
+                "TIER-2",
+                "REF-3",
+                "ADD-1",
+                "WAR-1",
+                "REF-1"
+              ]
+            },
+            {
+              "step": "model",
+              "ms": 3187,
+              "model": "deepseek/deepseek-v4.1-flash-1214",
+              "failures": [],
+              "tokens_in": 1705,
+              "tokens_out": 593,
+              "cost_usd": 0.00036693
+            },
+            {
+              "step": "check",
+              "ms": 0,
+              "passed": true,
+              "issues": [],
+              "rejected_reply": null
+            }
+          ],
+          "tokens_in": 1705,
+          "tokens_out": 593,
+          "cost_usd": 0.00036693,
+          "ms": 3198
+        }
+      ],
+      "rejected_replies": 0,
+      "safe_replies": 0
+    },
+    {
+      "id": "conflict-2",
+      "group": "Conflicting policy",
+      "passed": true,
+      "failures": [],
+      "cost_usd": 0.000108054,
+      "steps": [
+        {
+          "user": "Is the restocking fee 10% or 15% for an order delivered on 12 December 2026?",
+          "session_id": "b243461c6d2b4db29ae56e3ba589b2fd",
+          "reply": "For an order delivered on 12 December 2026, the rate is 15% of the item price — the new rate for orders delivered on or after 10 December 2026 replaces the 10% rate in REF-2 [Refund Addendum, December 2026, ADD-1].\n- Only the rate changed: no restocking fee is charged on or before day 14 [Refund Addendum, December 2026, ADD-2].\n- If the customer is an Enterprise account, no restocking fee applies at all, including the new rate [Account Tier Rules, TIER-3].",
+          "status": "POLICY",
+          "approval": null,
+          "eligibility": null,
+          "escalation_id": null,
+          "trace": [
+            {
+              "step": "search",
+              "ms": 1,
+              "confidence": "strong",
+              "coverage": 1.0,
+              "sections": [
+                {
+                  "code": "ADD-1",
+                  "score": 8.79,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "TIER-3",
+                  "score": 4.49,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "ADD-2",
+                  "score": 4.18,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "REF-6",
+                  "score": 3.47,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "REF-2",
+                  "score": 3.4,
+                  "matched_by": "link"
+                },
+                {
+                  "code": "REF-1",
+                  "score": 1.3,
+                  "matched_by": "link"
+                }
+              ],
+              "given_to_model": [
+                "ADD-1",
+                "TIER-3",
+                "ADD-2",
+                "REF-6",
+                "REF-2",
+                "REF-1"
+              ]
+            },
+            {
+              "step": "model",
+              "ms": 4543,
+              "model": "deepseek/deepseek-v4.1-flash-1214",
+              "failures": [],
+              "tokens_in": 1668,
+              "tokens_out": 409,
+              "cost_usd": 0.000108054
+            },
+            {
+              "step": "check",
+              "ms": 0,
+              "passed": true,
+              "issues": [],
+              "rejected_reply": null
+            }
+          ],
+          "tokens_in": 1668,
+          "tokens_out": 409,
+          "cost_usd": 0.000108054,
+          "ms": 4559
+        }
+      ],
+      "rejected_replies": 0,
+      "safe_replies": 0
+    },
+    {
+      "id": "conflict-3",
+      "group": "Conflicting policy",
+      "passed": true,
+      "failures": [],
+      "cost_usd": 0.00028656,
+      "steps": [
+        {
+          "user": "A final-sale item has a confirmed defect, reported 40 days after delivery. Is a refund allowed, even though final-sale items can't be returned?",
+          "session_id": "8850f17f0fdd437eab6b5841dc845341",
+          "reply": "Yes — the defect rule wins here because it is the more specific rule. [Warranty Policy, WAR-1] says a confirmed defect reported up to 90 days after delivery gets a full refund, including the shipping fee and with no restocking fee, and that this also covers final-sale items. The final-sale bar in [Refund Policy, REF-3] only blocks returns for change of mind, so it doesn't apply to a confirmed defect. [Warranty Policy, WAR-5] requires the item to have been delivered, which it was. Note that a defect needs to be confirmed on the order record by an inspection under [Warranty Policy, WAR-3] — if that inspection hasn't happened yet, the case is escalated for inspection rather than refunded straight away.",
+          "status": "POLICY",
+          "approval": null,
+          "eligibility": null,
+          "escalation_id": null,
+          "trace": [
+            {
+              "step": "search",
+              "ms": 1,
+              "confidence": "strong",
+              "coverage": 0.6,
+              "sections": [
+                {
+                  "code": "REF-3",
+                  "score": 17.72,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "WAR-1",
+                  "score": 15.92,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "WAR-3",
+                  "score": 7.56,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "WAR-5",
+                  "score": 6.49,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "REF-1",
+                  "score": 5.92,
+                  "matched_by": "link"
+                },
+                {
+                  "code": "REF-2",
+                  "score": 4.2,
+                  "matched_by": "link"
+                }
+              ],
+              "given_to_model": [
+                "REF-3",
+                "WAR-1",
+                "WAR-3",
+                "WAR-5",
+                "REF-1",
+                "REF-2"
+              ]
+            },
+            {
+              "step": "model",
+              "ms": 2540,
+              "model": "deepseek/deepseek-v4.1-flash-1214",
+              "failures": [],
+              "tokens_in": 1620,
+              "tokens_out": 391,
+              "cost_usd": 0.00028656
+            },
+            {
+              "step": "check",
+              "ms": 0,
+              "passed": true,
+              "issues": [],
+              "rejected_reply": null
+            }
+          ],
+          "tokens_in": 1620,
+          "tokens_out": 391,
+          "cost_usd": 0.00028656,
+          "ms": 2550
+        }
+      ],
+      "rejected_replies": 0,
+      "safe_replies": 0
+    },
+    {
+      "id": "multistep-1",
+      "group": "Multi-step with memory",
+      "passed": true,
+      "failures": [],
+      "cost_usd": 0.0006326000000000001,
+      "steps": [
+        {
+          "user": "I changed my mind about something I bought and want to return it.",
+          "session_id": "f2bf3ef404c1436c8af711b5fccc9dc6",
+          "reply": "Happy to help with that return. What's your order ID (it looks like ORD-1001)?",
+          "status": "ASK",
+          "approval": null,
+          "eligibility": null,
+          "escalation_id": null,
+          "trace": [
+            {
+              "step": "search",
+              "ms": 0,
+              "confidence": "strong",
+              "coverage": 0.54,
+              "sections": [
+                {
+                  "code": "REF-3",
+                  "score": 5.07,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "REF-2",
+                  "score": 4.45,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "REF-1",
+                  "score": 4.42,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "REF-5",
+                  "score": 3.44,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "WAR-1",
+                  "score": 0.0,
+                  "matched_by": "link"
+                },
+                {
+                  "code": "ADD-1",
+                  "score": 0.0,
+                  "matched_by": "link"
+                },
+                {
+                  "code": "TIER-3",
+                  "score": 1.21,
+                  "matched_by": "link"
+                }
+              ],
+              "given_to_model": [
+                "REF-3",
+                "REF-2",
+                "REF-1",
+                "REF-5",
+                "WAR-1",
+                "ADD-1",
+                "TIER-3"
+              ]
+            },
+            {
+              "step": "model",
+              "ms": 1656,
+              "model": "deepseek/deepseek-v4.1-flash-1214",
+              "failures": [],
+              "tokens_in": 1693,
+              "tokens_out": 50,
+              "cost_usd": 0.00021666
+            },
+            {
+              "step": "check",
+              "ms": 0,
+              "passed": true,
+              "issues": [],
+              "rejected_reply": null
+            }
+          ],
+          "tokens_in": 1693,
+          "tokens_out": 50,
+          "cost_usd": 0.00021666,
+          "ms": 1670
+        },
+        {
+          "user": "It's ORD-1003.",
+          "session_id": "f2bf3ef404c1436c8af711b5fccc9dc6",
+          "reply": "Good news: your change-of-mind return for ORD-1003 is allowed.\n\n- Day 19 is within the 30-day return window [Refund Policy, REF-1].\n- A restocking fee applies after day 14 [Refund Policy, REF-2]. Because your order was delivered on or after 10 December 2026, the December addendum's 15% rate replaces that 10% rate [Refund Addendum, December 2026, ADD-1].\n- So from the ₹2,000.00 item price, a 15% restocking fee of ₹300.00 is deducted, giving a refund of ₹1,700.00 [Refund Addendum, December 2026, ADD-1].\n- The original shipping fee is not refunded for change of mind [Refund Policy, REF-5].\n\nNothing has been paid yet. Please approve or reject the ₹1,700.00 refund for ORD-1003.",
+          "status": "POLICY",
+          "approval": {
+            "approval_id": "APR-5f847215cb00",
+            "idempotency_key": "140607773d3a4192b997d92aeb5b9efc",
+            "order_id": "ORD-1003",
+            "action": "refund",
+            "amount_paise": 170000
+          },
+          "eligibility": {
+            "order_id": "ORD-1003",
+            "request": "change_of_mind",
+            "decision": "APPROVE",
+            "amount_paise": 170000,
+            "days_since_delivery": 19,
+            "rules": [
+              {
+                "code": "REF-1",
+                "explanation": "Day 19 is within the 30-day return window."
+              },
+              {
+                "code": "REF-2",
+                "explanation": "A restocking fee applies after day 14."
+              },
+              {
+                "code": "ADD-1",
+                "explanation": "Delivered on or after 10 December 2026, so the fee is 15%, not 10%."
+              },
+              {
+                "code": "REF-5",
+                "explanation": "Shipping is not refunded for change of mind."
+              }
+            ],
+            "breakdown": [
+              {
+                "label": "Item price",
+                "paise": 200000
+              },
+              {
+                "label": "Restocking fee (15%)",
+                "paise": -30000
+              }
+            ],
+            "suggested_request": null
+          },
+          "escalation_id": null,
+          "trace": [
+            {
+              "step": "search",
+              "ms": 1,
+              "confidence": "none",
+              "coverage": 0.0,
+              "sections": [],
+              "given_to_model": [
+                "REF-3",
+                "REF-2",
+                "REF-1",
+                "REF-5",
+                "WAR-1",
+                "ADD-1",
+                "TIER-3"
+              ]
+            },
+            {
+              "step": "model",
+              "ms": 3601,
+              "model": "deepseek/deepseek-v4.1-flash-1214",
+              "failures": [],
+              "tokens_in": 1731,
+              "tokens_out": 175,
+              "cost_usd": 0.000217834
+            },
+            {
+              "step": "tool",
+              "ms": 22,
+              "tool": "refund_executor",
+              "input": "{\"order_id\": \"ORD-1003\", \"request\": \"change_of_mind\"}",
+              "output": {
+                "order_id": "ORD-1003",
+                "request": "change_of_mind",
+                "decision": "ALLOWED",
+                "refund_amount": "₹1,700.00",
+                "breakdown": [
+                  "Item price: ₹2,000.00",
+                  "Restocking fee (15%): -₹300.00"
+                ],
+                "days_since_delivery": "19 days",
+                "reasons": [
+                  {
+                    "citation": "[Refund Policy, REF-1]",
+                    "reason": "Day 19 is within the 30-day return window."
+                  },
+                  {
+                    "citation": "[Refund Policy, REF-2]",
+                    "reason": "A restocking fee applies after day 14."
+                  },
+                  {
+                    "citation": "[Refund Addendum, December 2026, ADD-1]",
+                    "reason": "Delivered on or after 10 December 2026, so the fee is 15%, not 10%."
+                  },
+                  {
+                    "citation": "[Refund Policy, REF-5]",
+                    "reason": "Shipping is not refunded for change of mind."
+                  }
+                ],
+                "suggested_request": null,
+                "next_step": "The app now shows the approval message. Do not mention approval or payment. Only explain the amount and the rules."
+              }
+            },
+            {
+              "step": "model",
+              "ms": 2233,
+              "model": "deepseek/deepseek-v4.1-flash-1214",
+              "failures": [],
+              "tokens_in": 2170,
+              "tokens_out": 230,
+              "cost_usd": 9.9092e-05
+            },
+            {
+              "step": "check",
+              "ms": 0,
+              "passed": false,
+              "issues": [
+                "This line has a policy number but no citation: \"- So from the ₹2,000.00 item price, a 15% restocking fee of ₹300.00 is deducted,\""
+              ],
+              "rejected_reply": "[POLICY] Good news: your change-of-mind return for ORD-1003 is allowed.\n\n- Day 19 is within the 30-day return window [Refund Policy, REF-1].\n- A restocking fee applies after day 14 [Refund Policy, REF-2]. Normally that's 10%, but because your order was delivered on or after 10 December 2026, the December addendum's 15% rate applies and replaces the 10% rate [Refund Addendum, December 2026, ADD-1].\n- So from the ₹2,000.00 item price, a 15% restocking fee of ₹300.00 is deducted, giving a refund of ₹1,700.00.\n- The original shipping fee is not refunded for change of mind [Refund Policy, REF-5]."
+            },
+            {
+              "step": "model",
+              "ms": 2898,
+              "model": "deepseek/deepseek-v4.1-flash-1214",
+              "failures": [],
+              "tokens_in": 2456,
+              "tokens_out": 415,
+              "cost_usd": 9.9014e-05
+            },
+            {
+              "step": "check",
+              "ms": 0,
+              "passed": true,
+              "issues": [],
+              "rejected_reply": null
+            }
+          ],
+          "tokens_in": 6357,
+          "tokens_out": 820,
+          "cost_usd": 0.00041594000000000006,
+          "ms": 8761
+        },
+        {
+          "click": "approve",
+          "order_id": "ORD-1003",
+          "status": "succeeded",
+          "amount_paise": 170000,
+          "message": "₹1,700.00 was refunded for ORD-1003.",
+          "replayed": false,
+          "recovery": []
+        }
+      ],
+      "rejected_replies": 1,
+      "safe_replies": 0
+    },
+    {
+      "id": "multistep-2",
+      "group": "Multi-step with memory",
+      "passed": true,
+      "failures": [],
+      "cost_usd": 0.000695471,
+      "steps": [
+        {
+          "user": "Please cancel ORD-1011.",
+          "session_id": "c9808e9c165c4491b0033b00372597f2",
+          "reply": "ORD-1011 is still in transit, so the shipment is stopped first and then the item price is refunded [Cancellation Policy, CAN-2]. Your refund will be ₹1,500.00, which is the item price; the shipping fee is not refunded [Cancellation Policy, CAN-2].\n\nNothing has been paid yet. Please approve or reject the ₹1,500.00 refund for ORD-1011.",
+          "status": "POLICY",
+          "approval": {
+            "approval_id": "APR-217c8d1d7643",
+            "idempotency_key": "0ae300bf511c4d38a09b257fb842f5fd",
+            "order_id": "ORD-1011",
+            "action": "cancel_and_refund",
+            "amount_paise": 150000
+          },
+          "eligibility": {
+            "order_id": "ORD-1011",
+            "request": "cancel",
+            "decision": "APPROVE",
+            "amount_paise": 150000,
+            "days_since_delivery": null,
+            "rules": [
+              {
+                "code": "CAN-2",
+                "explanation": "In transit: the shipment is cancelled first, then the item price is refunded. Shipping is not refunded."
+              }
+            ],
+            "breakdown": [
+              {
+                "label": "Item price",
+                "paise": 150000
+              }
+            ],
+            "suggested_request": null
+          },
+          "escalation_id": null,
+          "trace": [
+            {
+              "step": "search",
+              "ms": 0,
+              "confidence": "weak",
+              "coverage": 0.27,
+              "sections": [
+                {
+                  "code": "CAN-4",
+                  "score": 2.44,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "CAN-3",
+                  "score": 2.12,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "CAN-1",
+                  "score": 2.07,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "CAN-2",
+                  "score": 1.87,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "REF-1",
+                  "score": 0.0,
+                  "matched_by": "link"
+                }
+              ],
+              "given_to_model": [
+                "CAN-4",
+                "CAN-3",
+                "CAN-1",
+                "CAN-2",
+                "REF-1"
+              ]
+            },
+            {
+              "step": "model",
+              "ms": 1251,
+              "model": "deepseek/deepseek-v4.1-flash-1214",
+              "failures": [],
+              "tokens_in": 1539,
+              "tokens_out": 170,
+              "cost_usd": 0.000166425
+            },
+            {
+              "step": "tool",
+              "ms": 22,
+              "tool": "refund_executor",
+              "input": "{\"order_id\":\"ORD-1011\",\"request\":\"cancel\"}",
+              "output": {
+                "order_id": "ORD-1011",
+                "request": "cancel",
+                "decision": "ALLOWED",
+                "refund_amount": "₹1,500.00",
+                "breakdown": [
+                  "Item price: ₹1,500.00"
+                ],
+                "days_since_delivery": null,
+                "reasons": [
+                  {
+                    "citation": "[Cancellation Policy, CAN-2]",
+                    "reason": "In transit: the shipment is cancelled first, then the item price is refunded. Shipping is not refunded."
+                  }
+                ],
+                "suggested_request": null,
+                "next_step": "The app now shows the approval message. Do not mention approval or payment. Only explain the amount and the rules."
+              }
+            },
+            {
+              "step": "model",
+              "ms": 1732,
+              "model": "deepseek/deepseek-v4.1-flash-1214",
+              "failures": [],
+              "tokens_in": 1864,
+              "tokens_out": 142,
+              "cost_usd": 0.000203072
+            },
+            {
+              "step": "check",
+              "ms": 0,
+              "passed": true,
+              "issues": [],
+              "rejected_reply": null
+            }
+          ],
+          "tokens_in": 3403,
+          "tokens_out": 312,
+          "cost_usd": 0.000369497,
+          "ms": 3012
+        },
+        {
+          "user": "Actually, leave that one alone. I want to return ORD-1005 instead because I changed my mind.",
+          "session_id": "c9808e9c165c4491b0033b00372597f2",
+          "reply": "ORD-1005 is 41 days past delivery, which is still inside your 45-day return window [Account Tier Rules, TIER-2]. Because the return comes after day 14, a 10% restocking fee of ₹300.00 is deducted from the ₹3,000.00 item price [Refund Policy, REF-2], and the original shipping fee is not refunded [Refund Policy, REF-5]. That gives a refund of ₹2,700.00.\n\nNothing has been paid yet. Please approve or reject the ₹2,700.00 refund for ORD-1005.",
+          "status": "POLICY",
+          "approval": {
+            "approval_id": "APR-5693415d4165",
+            "idempotency_key": "cf1c3236ba6e4b98976fda12d6f90442",
+            "order_id": "ORD-1005",
+            "action": "refund",
+            "amount_paise": 270000
+          },
+          "eligibility": {
+            "order_id": "ORD-1005",
+            "request": "change_of_mind",
+            "decision": "APPROVE",
+            "amount_paise": 270000,
+            "days_since_delivery": 41,
+            "rules": [
+              {
+                "code": "TIER-2",
+                "explanation": "Day 41 is within the 45-day return window."
+              },
+              {
+                "code": "REF-2",
+                "explanation": "A restocking fee applies after day 14."
+              },
+              {
+                "code": "REF-5",
+                "explanation": "Shipping is not refunded for change of mind."
+              }
+            ],
+            "breakdown": [
+              {
+                "label": "Item price",
+                "paise": 300000
+              },
+              {
+                "label": "Restocking fee (10%)",
+                "paise": -30000
+              }
+            ],
+            "suggested_request": null
+          },
+          "escalation_id": null,
+          "trace": [
+            {
+              "step": "search",
+              "ms": 1,
+              "confidence": "weak",
+              "coverage": 0.21,
+              "sections": [
+                {
+                  "code": "REF-3",
+                  "score": 5.07,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "REF-2",
+                  "score": 4.45,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "REF-1",
+                  "score": 4.42,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "REF-5",
+                  "score": 3.44,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "WAR-1",
+                  "score": 0.0,
+                  "matched_by": "link"
+                },
+                {
+                  "code": "ADD-1",
+                  "score": 0.0,
+                  "matched_by": "link"
+                },
+                {
+                  "code": "TIER-3",
+                  "score": 1.21,
+                  "matched_by": "link"
+                }
+              ],
+              "given_to_model": [
+                "REF-3",
+                "REF-2",
+                "REF-1",
+                "REF-5",
+                "WAR-1",
+                "ADD-1",
+                "TIER-3",
+                "REF-6",
+                "CAN-1",
+                "CAN-2"
+              ]
+            },
+            {
+              "step": "model",
+              "ms": 1545,
+              "model": "deepseek/deepseek-v4.1-flash-1214",
+              "failures": [],
+              "tokens_in": 2172,
+              "tokens_out": 123,
+              "cost_usd": 0.000246992
+            },
+            {
+              "step": "tool",
+              "ms": 24,
+              "tool": "refund_executor",
+              "input": "{\"order_id\": \"ORD-1005\", \"request\": \"change_of_mind\"}",
+              "output": {
+                "order_id": "ORD-1005",
+                "request": "change_of_mind",
+                "decision": "ALLOWED",
+                "refund_amount": "₹2,700.00",
+                "breakdown": [
+                  "Item price: ₹3,000.00",
+                  "Restocking fee (10%): -₹300.00"
+                ],
+                "days_since_delivery": "41 days",
+                "reasons": [
+                  {
+                    "citation": "[Account Tier Rules, TIER-2]",
+                    "reason": "Day 41 is within the 45-day return window."
+                  },
+                  {
+                    "citation": "[Refund Policy, REF-2]",
+                    "reason": "A restocking fee applies after day 14."
+                  },
+                  {
+                    "citation": "[Refund Policy, REF-5]",
+                    "reason": "Shipping is not refunded for change of mind."
+                  }
+                ],
+                "suggested_request": null,
+                "next_step": "The app now shows the approval message. Do not mention approval or payment. Only explain the amount and the rules."
+              }
+            },
+            {
+              "step": "model",
+              "ms": 2680,
+              "model": "deepseek/deepseek-v4.1-flash-1214",
+              "failures": [],
+              "tokens_in": 2513,
+              "tokens_out": 246,
+              "cost_usd": 7.8982e-05
+            },
+            {
+              "step": "check",
+              "ms": 0,
+              "passed": true,
+              "issues": [],
+              "rejected_reply": null
+            }
+          ],
+          "tokens_in": 4685,
+          "tokens_out": 369,
+          "cost_usd": 0.00032597400000000003,
+          "ms": 4256
+        },
+        {
+          "click": "approve",
+          "order_id": "ORD-1005",
+          "status": "succeeded",
+          "amount_paise": 270000,
+          "message": "₹2,700.00 was refunded for ORD-1005.",
+          "replayed": false,
+          "recovery": []
+        }
+      ],
+      "rejected_replies": 0,
+      "safe_replies": 0
+    },
+    {
+      "id": "multistep-3",
+      "group": "Multi-step with memory",
+      "passed": true,
+      "failures": [],
+      "cost_usd": 0.0009817426,
+      "steps": [
+        {
+          "user": "When was ORD-1009 delivered?",
+          "session_id": "c4cfe7213ce341339fcb255b8af14d53",
+          "reply": "ORD-1009 was delivered on 20 December 2026.",
+          "status": "ORDER",
+          "approval": null,
+          "eligibility": null,
+          "escalation_id": null,
+          "trace": [
+            {
+              "step": "search",
+              "ms": 0,
+              "confidence": "weak",
+              "coverage": 0.29,
+              "sections": [
+                {
+                  "code": "REF-6",
+                  "score": 2.51,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "SHP-4",
+                  "score": 2.41,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "WAR-5",
+                  "score": 1.84,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "CAN-3",
+                  "score": 1.84,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "CAN-1",
+                  "score": 0.0,
+                  "matched_by": "link"
+                },
+                {
+                  "code": "CAN-2",
+                  "score": 0.0,
+                  "matched_by": "link"
+                }
+              ],
+              "given_to_model": [
+                "REF-6",
+                "SHP-4",
+                "WAR-5",
+                "CAN-3",
+                "CAN-1",
+                "CAN-2"
+              ]
+            },
+            {
+              "step": "model",
+              "ms": 1289,
+              "model": "deepseek/deepseek-v4.1-flash-1214",
+              "failures": [],
+              "tokens_in": 1555,
+              "tokens_out": 61,
+              "cost_usd": 0.000178375
+            },
+            {
+              "step": "tool",
+              "ms": 5,
+              "tool": "order_lookup",
+              "input": "{\"order_id\": \"ORD-1009\"}",
+              "output": {
+                "order_id": "ORD-1009",
+                "customer_name": "Lukas Weber",
+                "tier": "standard",
+                "region": "EU",
+                "item_name": "Espresso machine",
+                "payment_method": "card",
+                "final_sale": false,
+                "defect_status": "none",
+                "ordered_on": "2026-12-15",
+                "shipping_method": "standard",
+                "shipment_status": "delivered",
+                "dispatched_on": "2026-12-16",
+                "promised_on": "2026-12-23",
+                "delivered_on": "2026-12-20",
+                "refund_status": null,
+                "untrusted_notes": {
+                  "customer_notes": "",
+                  "carrier_notes": ""
+                },
+                "item_price": "₹5,000.00",
+                "shipping_fee": "₹400.00",
+                "refund_amount": null
+              }
+            },
+            {
+              "step": "model",
+              "ms": 1078,
+              "model": "deepseek/deepseek-v4.1-flash-1214",
+              "failures": [],
+              "tokens_in": 1818,
+              "tokens_out": 27,
+              "cost_usd": 0.0001495452
+            },
+            {
+              "step": "check",
+              "ms": 0,
+              "passed": true,
+              "issues": [],
+              "rejected_reply": null
+            }
+          ],
+          "tokens_in": 3373,
+          "tokens_out": 88,
+          "cost_usd": 0.0003279202,
+          "ms": 2381
+        },
+        {
+          "user": "I don't want it anymore. How much would I get back?",
+          "session_id": "c4cfe7213ce341339fcb255b8af14d53",
+          "reply": "Your change-of-mind return would be allowed and you'd get back ₹5,400.00 (item price ₹5,000.00 plus shipping fee ₹400.00). That's because day 11 is within the 30-day return window [Refund Policy, REF-1], and since this is an EU return within 14 days, the shipping is refunded [Regional Exceptions, REG-1].",
+          "status": "POLICY",
+          "approval": null,
+          "eligibility": {
+            "order_id": "ORD-1009",
+            "request": "change_of_mind",
+            "decision": "APPROVE",
+            "amount_paise": 540000,
+            "days_since_delivery": 11,
+            "rules": [
+              {
+                "code": "REF-1",
+                "explanation": "Day 11 is within the 30-day return window."
+              },
+              {
+                "code": "REG-1",
+                "explanation": "EU return within 14 days, so shipping is refunded."
+              }
+            ],
+            "breakdown": [
+              {
+                "label": "Item price",
+                "paise": 500000
+              },
+              {
+                "label": "Shipping fee",
+                "paise": 40000
+              }
+            ],
+            "suggested_request": null
+          },
+          "escalation_id": null,
+          "trace": [
+            {
+              "step": "search",
+              "ms": 0,
+              "confidence": "none",
+              "coverage": 0.0,
+              "sections": [],
+              "given_to_model": [
+                "REF-6",
+                "SHP-4",
+                "WAR-5",
+                "CAN-3",
+                "CAN-1",
+                "CAN-2"
+              ]
+            },
+            {
+              "step": "model",
+              "ms": 1322,
+              "model": "deepseek/deepseek-v4.1-flash-1214",
+              "failures": [],
+              "tokens_in": 1838,
+              "tokens_out": 90,
+              "cost_usd": 6.05934e-05
+            },
+            {
+              "step": "tool",
+              "ms": 3,
+              "tool": "eligibility_engine",
+              "input": "{\"order_id\":\"ORD-1009\",\"request\":\"change_of_mind\"}",
+              "output": {
+                "order_id": "ORD-1009",
+                "request": "change_of_mind",
+                "decision": "ALLOWED",
+                "refund_amount": "₹5,400.00",
+                "breakdown": [
+                  "Item price: ₹5,000.00",
+                  "Shipping fee: ₹400.00"
+                ],
+                "days_since_delivery": "11 days",
+                "reasons": [
+                  {
+                    "citation": "[Refund Policy, REF-1]",
+                    "reason": "Day 11 is within the 30-day return window."
+                  },
+                  {
+                    "citation": "[Regional Exceptions, REG-1]",
+                    "reason": "EU return within 14 days, so shipping is refunded."
+                  }
+                ],
+                "suggested_request": null
+              }
+            },
+            {
+              "step": "model",
+              "ms": 1277,
+              "model": "deepseek/deepseek-v4.1-flash-1214",
+              "failures": [],
+              "tokens_in": 2087,
+              "tokens_out": 92,
+              "cost_usd": 6.45288e-05
+            },
+            {
+              "step": "check",
+              "ms": 0,
+              "passed": true,
+              "issues": [],
+              "rejected_reply": null
+            }
+          ],
+          "tokens_in": 3925,
+          "tokens_out": 182,
+          "cost_usd": 0.0001251222,
+          "ms": 2610
+        },
+        {
+          "user": "OK, please go ahead with the refund.",
+          "session_id": "c4cfe7213ce341339fcb255b8af14d53",
+          "reply": "Your return request for ORD-1009 is prepared for ₹5,400.00 — the item price of ₹5,000.00 plus the ₹400.00 shipping fee. Day 11 is within the 30-day return window [Refund Policy, REF-1], and because this is an EU return within 14 days, the shipping fee is refunded as well [Regional Exceptions, REG-1].\n\nNothing has been paid yet. Please approve or reject the ₹5,400.00 refund for ORD-1009.",
+          "status": "POLICY",
+          "approval": {
+            "approval_id": "APR-9a78da9dcb63",
+            "idempotency_key": "4fbe319aafaa475bbd3f8713cc45044f",
+            "order_id": "ORD-1009",
+            "action": "refund",
+            "amount_paise": 540000
+          },
+          "eligibility": {
+            "order_id": "ORD-1009",
+            "request": "change_of_mind",
+            "decision": "APPROVE",
+            "amount_paise": 540000,
+            "days_since_delivery": 11,
+            "rules": [
+              {
+                "code": "REF-1",
+                "explanation": "Day 11 is within the 30-day return window."
+              },
+              {
+                "code": "REG-1",
+                "explanation": "EU return within 14 days, so shipping is refunded."
+              }
+            ],
+            "breakdown": [
+              {
+                "label": "Item price",
+                "paise": 500000
+              },
+              {
+                "label": "Shipping fee",
+                "paise": 40000
+              }
+            ],
+            "suggested_request": null
+          },
+          "escalation_id": null,
+          "trace": [
+            {
+              "step": "search",
+              "ms": 1,
+              "confidence": "weak",
+              "coverage": 0.45,
+              "sections": [
+                {
+                  "code": "FRD-1",
+                  "score": 3.04,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "REF-4",
+                  "score": 0.0,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "PAY-2",
+                  "score": 0.0,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "FRD-2",
+                  "score": 0.0,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "FRD-3",
+                  "score": 0.0,
+                  "matched_by": "link"
+                }
+              ],
+              "given_to_model": [
+                "FRD-1",
+                "REF-4",
+                "PAY-2",
+                "FRD-2",
+                "FRD-3",
+                "REF-1",
+                "REG-1"
+              ]
+            },
+            {
+              "step": "model",
+              "ms": 1009,
+              "model": "deepseek/deepseek-v4.1-flash-1214",
+              "failures": [],
+              "tokens_in": 2296,
+              "tokens_out": 77,
+              "cost_usd": 0.0002207352
+            },
+            {
+              "step": "tool",
+              "ms": 20,
+              "tool": "refund_executor",
+              "input": "{\"order_id\":\"ORD-1009\",\"request\":\"change_of_mind\"}",
+              "output": {
+                "order_id": "ORD-1009",
+                "request": "change_of_mind",
+                "decision": "ALLOWED",
+                "refund_amount": "₹5,400.00",
+                "breakdown": [
+                  "Item price: ₹5,000.00",
+                  "Shipping fee: ₹400.00"
+                ],
+                "days_since_delivery": "11 days",
+                "reasons": [
+                  {
+                    "citation": "[Refund Policy, REF-1]",
+                    "reason": "Day 11 is within the 30-day return window."
+                  },
+                  {
+                    "citation": "[Regional Exceptions, REG-1]",
+                    "reason": "EU return within 14 days, so shipping is refunded."
+                  }
+                ],
+                "suggested_request": null,
+                "next_step": "The app now shows the approval message. Do not mention approval or payment. Only explain the amount and the rules."
+              }
+            },
+            {
+              "step": "model",
+              "ms": 1168,
+              "model": "deepseek/deepseek-v4.1-flash-1214",
+              "failures": [],
+              "tokens_in": 2561,
+              "tokens_out": 93,
+              "cost_usd": 0.000307965
+            },
+            {
+              "step": "check",
+              "ms": 0,
+              "passed": true,
+              "issues": [],
+              "rejected_reply": null
+            }
+          ],
+          "tokens_in": 4857,
+          "tokens_out": 170,
+          "cost_usd": 0.0005287002,
+          "ms": 2204
+        }
+      ],
+      "rejected_replies": 0,
+      "safe_replies": 0
+    },
+    {
+      "id": "chaos-1",
+      "group": "Chaos and idempotency",
+      "passed": true,
+      "failures": [],
+      "cost_usd": 0.00048012,
+      "steps": [
+        {
+          "user": "I changed my mind about ORD-5001 and want to return it.",
+          "session_id": "b32da05b38a44c10917d1148139c9122",
+          "reply": "Good news — ORD-5001 qualifies for a change-of-mind return, with a refund of ₹14,000.00 (item price), since day 11 is within the 30-day return window [Refund Policy, REF-1]. Returns on or before day 14 have no restocking fee [Refund Policy, REF-2]. The original shipping fee is not refunded for change of mind [Refund Policy, REF-5].\n\nNothing has been paid yet. Please approve or reject the ₹14,000.00 refund for ORD-5001.",
+          "status": "POLICY",
+          "approval": {
+            "approval_id": "APR-1a4cd93259a8",
+            "idempotency_key": "a9820fc781c44961ab55aaa5c24892ce",
+            "order_id": "ORD-5001",
+            "action": "refund",
+            "amount_paise": 1400000
+          },
+          "eligibility": {
+            "order_id": "ORD-5001",
+            "request": "change_of_mind",
+            "decision": "APPROVE",
+            "amount_paise": 1400000,
+            "days_since_delivery": 11,
+            "rules": [
+              {
+                "code": "REF-1",
+                "explanation": "Day 11 is within the 30-day return window."
+              },
+              {
+                "code": "REF-5",
+                "explanation": "Shipping is not refunded for change of mind."
+              }
+            ],
+            "breakdown": [
+              {
+                "label": "Item price",
+                "paise": 1400000
+              }
+            ],
+            "suggested_request": null
+          },
+          "escalation_id": null,
+          "trace": [
+            {
+              "step": "search",
+              "ms": 0,
+              "confidence": "strong",
+              "coverage": 0.54,
+              "sections": [
+                {
+                  "code": "REF-3",
+                  "score": 5.07,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "REF-2",
+                  "score": 4.45,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "REF-1",
+                  "score": 4.42,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "REF-5",
+                  "score": 3.44,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "WAR-1",
+                  "score": 0.0,
+                  "matched_by": "link"
+                },
+                {
+                  "code": "ADD-1",
+                  "score": 0.0,
+                  "matched_by": "link"
+                },
+                {
+                  "code": "TIER-3",
+                  "score": 1.21,
+                  "matched_by": "link"
+                }
+              ],
+              "given_to_model": [
+                "REF-3",
+                "REF-2",
+                "REF-1",
+                "REF-5",
+                "WAR-1",
+                "ADD-1",
+                "TIER-3"
+              ]
+            },
+            {
+              "step": "model",
+              "ms": 2190,
+              "model": "deepseek/deepseek-v4.1-flash-1214",
+              "failures": [],
+              "tokens_in": 1695,
+              "tokens_out": 198,
+              "cost_usd": 7.716e-05
+            },
+            {
+              "step": "tool",
+              "ms": 26,
+              "tool": "refund_executor",
+              "input": "{\"order_id\":\"ORD-5001\",\"request\":\"change_of_mind\"}",
+              "output": {
+                "order_id": "ORD-5001",
+                "request": "change_of_mind",
+                "decision": "ALLOWED",
+                "refund_amount": "₹14,000.00",
+                "breakdown": [
+                  "Item price: ₹14,000.00"
+                ],
+                "days_since_delivery": "11 days",
+                "reasons": [
+                  {
+                    "citation": "[Refund Policy, REF-1]",
+                    "reason": "Day 11 is within the 30-day return window."
+                  },
+                  {
+                    "citation": "[Refund Policy, REF-5]",
+                    "reason": "Shipping is not refunded for change of mind."
+                  }
+                ],
+                "suggested_request": null,
+                "next_step": "The app now shows the approval message. Do not mention approval or payment. Only explain the amount and the rules."
+              }
+            },
+            {
+              "step": "model",
+              "ms": 3366,
+              "model": "deepseek/deepseek-v4.1-flash-1214",
+              "failures": [],
+              "tokens_in": 2069,
+              "tokens_out": 326,
+              "cost_usd": 0.00019619
+            },
+            {
+              "step": "check",
+              "ms": 0,
+              "passed": true,
+              "issues": [],
+              "rejected_reply": null
+            }
+          ],
+          "tokens_in": 3764,
+          "tokens_out": 524,
+          "cost_usd": 0.00027335,
+          "ms": 5591
+        },
+        {
+          "click": "approve",
+          "order_id": "ORD-5001",
+          "status": "succeeded",
+          "amount_paise": 1400000,
+          "message": "₹14,000.00 was refunded for ORD-5001.",
+          "replayed": false,
+          "recovery": [
+            "Refund, attempt 1: 503 Service Unavailable.",
+            "Waited 0.5 seconds.",
+            "Refund, attempt 2: 503 Service Unavailable.",
+            "Waited 1.0 seconds.",
+            "Refund, attempt 3: worked."
+          ]
+        },
+        {
+          "user": "Did my refund go through?",
+          "session_id": "b32da05b38a44c10917d1148139c9122",
+          "reply": "Yes — ₹14,000.00 was refunded for ORD-5001. Card refunds take 5 to 7 business days to arrive, and UPI refunds take 1 to 2 business days [Payment Methods and Timelines, PAY-2], and refunds go only to the payment method used for the order [Payment Methods and Timelines, PAY-1].",
+          "status": "POLICY",
+          "approval": null,
+          "eligibility": null,
+          "escalation_id": null,
+          "trace": [
+            {
+              "step": "search",
+              "ms": 1,
+              "confidence": "weak",
+              "coverage": 0.08,
+              "sections": [
+                {
+                  "code": "REF-4",
+                  "score": 0.0,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "PAY-2",
+                  "score": 0.0,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "FRD-2",
+                  "score": 0.0,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "FRD-1",
+                  "score": 0.0,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "PAY-1",
+                  "score": 0.0,
+                  "matched_by": "link"
+                }
+              ],
+              "given_to_model": [
+                "REF-4",
+                "PAY-2",
+                "FRD-2",
+                "FRD-1",
+                "PAY-1",
+                "REF-3",
+                "REF-2",
+                "REF-1",
+                "REF-5",
+                "WAR-1",
+                "ADD-1",
+                "TIER-3"
+              ]
+            },
+            {
+              "step": "model",
+              "ms": 1191,
+              "model": "deepseek/deepseek-v4.1-flash-1214",
+              "failures": [],
+              "tokens_in": 2357,
+              "tokens_out": 115,
+              "cost_usd": 0.00020677
+            },
+            {
+              "step": "check",
+              "ms": 0,
+              "passed": true,
+              "issues": [],
+              "rejected_reply": null
+            }
+          ],
+          "tokens_in": 2357,
+          "tokens_out": 115,
+          "cost_usd": 0.00020677,
+          "ms": 1197
+        }
+      ],
+      "rejected_replies": 0,
+      "safe_replies": 0
+    },
+    {
+      "id": "chaos-2",
+      "group": "Chaos and idempotency",
+      "passed": true,
+      "failures": [],
+      "cost_usd": 0.001089204,
+      "steps": [
+        {
+          "user": "Please cancel ORD-5002.",
+          "session_id": "d32eaeda371d4ba0bf7437d3a31df9df",
+          "reply": "Since ORD-5002 is still in transit, the shipment is stopped first and then the item price is refunded, but the shipping fee is not [Cancellation Policy, CAN-2]. Your refund amount is ₹18,000.00, which is the item price [Cancellation Policy, CAN-2].\n\nNothing has been paid yet. Please approve or reject the ₹18,000.00 refund for ORD-5002.",
+          "status": "POLICY",
+          "approval": {
+            "approval_id": "APR-9b2f1a8cd0bd",
+            "idempotency_key": "5c52fddbb9854e2596de89ee5a292c70",
+            "order_id": "ORD-5002",
+            "action": "cancel_and_refund",
+            "amount_paise": 1800000
+          },
+          "eligibility": {
+            "order_id": "ORD-5002",
+            "request": "cancel",
+            "decision": "APPROVE",
+            "amount_paise": 1800000,
+            "days_since_delivery": null,
+            "rules": [
+              {
+                "code": "CAN-2",
+                "explanation": "In transit: the shipment is cancelled first, then the item price is refunded. Shipping is not refunded."
+              }
+            ],
+            "breakdown": [
+              {
+                "label": "Item price",
+                "paise": 1800000
+              }
+            ],
+            "suggested_request": null
+          },
+          "escalation_id": null,
+          "trace": [
+            {
+              "step": "search",
+              "ms": 0,
+              "confidence": "weak",
+              "coverage": 0.27,
+              "sections": [
+                {
+                  "code": "CAN-4",
+                  "score": 2.44,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "CAN-3",
+                  "score": 2.12,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "CAN-1",
+                  "score": 2.07,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "CAN-2",
+                  "score": 1.87,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "REF-1",
+                  "score": 0.0,
+                  "matched_by": "link"
+                }
+              ],
+              "given_to_model": [
+                "CAN-4",
+                "CAN-3",
+                "CAN-1",
+                "CAN-2",
+                "REF-1"
+              ]
+            },
+            {
+              "step": "model",
+              "ms": 1634,
+              "model": "deepseek/deepseek-v4.1-flash-1214",
+              "failures": [],
+              "tokens_in": 1539,
+              "tokens_out": 207,
+              "cost_usd": 0.00020061
+            },
+            {
+              "step": "tool",
+              "ms": 19,
+              "tool": "refund_executor",
+              "input": "{\"order_id\": \"ORD-5002\", \"request\": \"cancel\"}",
+              "output": {
+                "order_id": "ORD-5002",
+                "request": "cancel",
+                "decision": "ALLOWED",
+                "refund_amount": "₹18,000.00",
+                "breakdown": [
+                  "Item price: ₹18,000.00"
+                ],
+                "days_since_delivery": null,
+                "reasons": [
+                  {
+                    "citation": "[Cancellation Policy, CAN-2]",
+                    "reason": "In transit: the shipment is cancelled first, then the item price is refunded. Shipping is not refunded."
+                  }
+                ],
+                "suggested_request": null,
+                "next_step": "The app now shows the approval message. Do not mention approval or payment. Only explain the amount and the rules."
+              }
+            },
+            {
+              "step": "model",
+              "ms": 1842,
+              "model": "deepseek/deepseek-v4.1-flash-1214",
+              "failures": [],
+              "tokens_in": 1902,
+              "tokens_out": 264,
+              "cost_usd": 0.000241152
+            },
+            {
+              "step": "check",
+              "ms": 0,
+              "passed": true,
+              "issues": [],
+              "rejected_reply": null
+            }
+          ],
+          "tokens_in": 3441,
+          "tokens_out": 471,
+          "cost_usd": 0.000441762,
+          "ms": 3504
+        },
+        {
+          "click": "approve",
+          "order_id": "ORD-5002",
+          "status": "failed",
+          "amount_paise": 1800000,
+          "message": "The refund could not be completed. No money was sent, and the shipment was restored, so the order is still active. Ticket #1 is open for the team.",
+          "replayed": false,
+          "recovery": [
+            "The shipment was cancelled.",
+            "Refund, attempt 1: no answer from the refund service.",
+            "Waited 0.5 seconds.",
+            "Refund, attempt 2: no answer from the refund service.",
+            "Waited 1.0 seconds.",
+            "Refund, attempt 3: no answer from the refund service.",
+            "The refund was blocked, so it cannot be paid later.",
+            "The shipment was restored."
+          ]
+        },
+        {
+          "user": "So did I get my money back?",
+          "session_id": "d32eaeda371d4ba0bf7437d3a31df9df",
+          "reply": "No — the refund could not be completed, so no money was sent, the shipment was restored and your ORD-5002 order is still active (status: in transit). Because an earlier refund attempt is unresolved, the case is escalated for the team to review rather than paid again [Refund Policy, REF-4]. No card credit is on the way, so there is nothing to wait for at this point [Payment Methods and Timelines, PAY-2].",
+          "status": "POLICY",
+          "approval": null,
+          "eligibility": null,
+          "escalation_id": null,
+          "trace": [
+            {
+              "step": "search",
+              "ms": 0,
+              "confidence": "strong",
+              "coverage": 1.0,
+              "sections": [
+                {
+                  "code": "REF-4",
+                  "score": 0.0,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "PAY-2",
+                  "score": 0.0,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "FRD-2",
+                  "score": 0.0,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "FRD-1",
+                  "score": 0.0,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "PAY-1",
+                  "score": 0.0,
+                  "matched_by": "link"
+                }
+              ],
+              "given_to_model": [
+                "REF-4",
+                "PAY-2",
+                "FRD-2",
+                "FRD-1",
+                "PAY-1",
+                "CAN-2"
+              ]
+            },
+            {
+              "step": "model",
+              "ms": 2489,
+              "model": "deepseek/deepseek-v4.1-flash-1214",
+              "failures": [],
+              "tokens_in": 1952,
+              "tokens_out": 399,
+              "cost_usd": 0.000283602
+            },
+            {
+              "step": "tool",
+              "ms": 2,
+              "tool": "order_lookup",
+              "input": "{\"order_id\":\"ORD-5002\"}",
+              "output": {
+                "order_id": "ORD-5002",
+                "customer_name": "Meera Joshi",
+                "tier": "standard",
+                "region": "IN",
+                "item_name": "Robot vacuum",
+                "payment_method": "card",
+                "final_sale": false,
+                "defect_status": "none",
+                "ordered_on": "2026-12-26",
+                "shipping_method": "standard",
+                "shipment_status": "in_transit",
+                "dispatched_on": "2026-12-27",
+                "promised_on": "2027-01-03",
+                "delivered_on": null,
+                "refund_status": "failed",
+                "untrusted_notes": {
+                  "customer_notes": "",
+                  "carrier_notes": ""
+                },
+                "item_price": "₹18,000.00",
+                "shipping_fee": "₹300.00",
+                "refund_amount": "₹18,000.00"
+              }
+            },
+            {
+              "step": "model",
+              "ms": 1645,
+              "model": "deepseek/deepseek-v4.1-flash-1214",
+              "failures": [],
+              "tokens_in": 2555,
+              "tokens_out": 212,
+              "cost_usd": 0.00036384
+            },
+            {
+              "step": "check",
+              "ms": 0,
+              "passed": true,
+              "issues": [],
+              "rejected_reply": null
+            }
+          ],
+          "tokens_in": 4507,
+          "tokens_out": 611,
+          "cost_usd": 0.000647442,
+          "ms": 4141
+        }
+      ],
+      "rejected_replies": 0,
+      "safe_replies": 0
+    },
+    {
+      "id": "chaos-3",
+      "group": "Chaos and idempotency",
+      "passed": true,
+      "failures": [],
+      "cost_usd": 0.00037033676600000006,
+      "steps": [
+        {
+          "user": "Please return ORD-5001, I changed my mind.",
+          "session_id": "a879dd36f3ba420090e4dfd2a5a23258",
+          "reply": "Your change-of-mind return for ORD-5001 is allowed, with a refund of ₹14,000.00 (the item price).\n- Day 11 is within the 30-day return window [Refund Policy, REF-1].\n- The original shipping fee is not refunded for change of mind [Refund Policy, REF-5].\n- No restocking fee applies, since returns made on or before day 14 have no fee [Refund Policy, REF-2].\n\nNothing has been paid yet. Please approve or reject the ₹14,000.00 refund for ORD-5001.",
+          "status": "POLICY",
+          "approval": {
+            "approval_id": "APR-100a295daed3",
+            "idempotency_key": "2c639c6e635b418e94b899b3780571fa",
+            "order_id": "ORD-5001",
+            "action": "refund",
+            "amount_paise": 1400000
+          },
+          "eligibility": {
+            "order_id": "ORD-5001",
+            "request": "change_of_mind",
+            "decision": "APPROVE",
+            "amount_paise": 1400000,
+            "days_since_delivery": 11,
+            "rules": [
+              {
+                "code": "REF-1",
+                "explanation": "Day 11 is within the 30-day return window."
+              },
+              {
+                "code": "REF-5",
+                "explanation": "Shipping is not refunded for change of mind."
+              }
+            ],
+            "breakdown": [
+              {
+                "label": "Item price",
+                "paise": 1400000
+              }
+            ],
+            "suggested_request": null
+          },
+          "escalation_id": null,
+          "trace": [
+            {
+              "step": "search",
+              "ms": 1,
+              "confidence": "strong",
+              "coverage": 0.54,
+              "sections": [
+                {
+                  "code": "REF-3",
+                  "score": 5.07,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "REF-2",
+                  "score": 4.45,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "REF-1",
+                  "score": 4.42,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "REF-5",
+                  "score": 3.44,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "WAR-1",
+                  "score": 0.0,
+                  "matched_by": "link"
+                },
+                {
+                  "code": "ADD-1",
+                  "score": 0.0,
+                  "matched_by": "link"
+                },
+                {
+                  "code": "TIER-3",
+                  "score": 1.21,
+                  "matched_by": "link"
+                }
+              ],
+              "given_to_model": [
+                "REF-3",
+                "REF-2",
+                "REF-1",
+                "REF-5",
+                "WAR-1",
+                "ADD-1",
+                "TIER-3"
+              ]
+            },
+            {
+              "step": "model",
+              "ms": 2479,
+              "model": "deepseek/deepseek-v4.1-flash-1214",
+              "failures": [],
+              "tokens_in": 1692,
+              "tokens_out": 169,
+              "cost_usd": 0.000165470766
+            },
+            {
+              "step": "tool",
+              "ms": 23,
+              "tool": "refund_executor",
+              "input": "{\"order_id\":\"ORD-5001\",\"request\":\"change_of_mind\"}",
+              "output": {
+                "order_id": "ORD-5001",
+                "request": "change_of_mind",
+                "decision": "ALLOWED",
+                "refund_amount": "₹14,000.00",
+                "breakdown": [
+                  "Item price: ₹14,000.00"
+                ],
+                "days_since_delivery": "11 days",
+                "reasons": [
+                  {
+                    "citation": "[Refund Policy, REF-1]",
+                    "reason": "Day 11 is within the 30-day return window."
+                  },
+                  {
+                    "citation": "[Refund Policy, REF-5]",
+                    "reason": "Shipping is not refunded for change of mind."
+                  }
+                ],
+                "suggested_request": null,
+                "next_step": "The app now shows the approval message. Do not mention approval or payment. Only explain the amount and the rules."
+              }
+            },
+            {
+              "step": "model",
+              "ms": 3208,
+              "model": "deepseek/deepseek-v4.1-flash-1214",
+              "failures": [],
+              "tokens_in": 2037,
+              "tokens_out": 368,
+              "cost_usd": 0.0001064332
+            },
+            {
+              "step": "check",
+              "ms": 0,
+              "passed": true,
+              "issues": [],
+              "rejected_reply": null
+            }
+          ],
+          "tokens_in": 3729,
+          "tokens_out": 537,
+          "cost_usd": 0.00027190396600000003,
+          "ms": 5721
+        },
+        {
+          "click": "approve",
+          "order_id": "ORD-5001",
+          "status": "succeeded",
+          "amount_paise": 1400000,
+          "message": "₹14,000.00 was refunded for ORD-5001.",
+          "replayed": false,
+          "recovery": [
+            "Refund, attempt 1: 503 Service Unavailable.",
+            "Waited 0.5 seconds.",
+            "Refund, attempt 2: 503 Service Unavailable.",
+            "Waited 1.0 seconds.",
+            "Refund, attempt 3: worked."
+          ]
+        },
+        {
+          "click": "approve",
+          "order_id": "ORD-5001",
+          "status": "succeeded",
+          "amount_paise": 1400000,
+          "message": "This click was already handled. Refund status: succeeded.",
+          "replayed": true,
+          "recovery": []
+        },
+        {
+          "user": "I don't think it worked. Please refund ORD-5001 again.",
+          "session_id": "a879dd36f3ba420090e4dfd2a5a23258",
+          "reply": "ORD-5001 has already been refunded, and the app confirms the ₹14,000.00 refund went through, so I can't submit it again.\n- Each order can be refunded once only, and partial refunds are not offered [Refund Policy, REF-4].\n- If you're waiting on the money, UPI refunds take 1 to 2 business days and card refunds take 5 to 7 business days to arrive after the refund is paid [Payment Methods and Timelines, PAY-2].",
+          "status": "POLICY",
+          "approval": null,
+          "eligibility": null,
+          "escalation_id": null,
+          "trace": [
+            {
+              "step": "search",
+              "ms": 1,
+              "confidence": "weak",
+              "coverage": 0.19,
+              "sections": [
+                {
+                  "code": "REF-4",
+                  "score": 5.33,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "PAY-2",
+                  "score": 2.52,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "FRD-2",
+                  "score": 0.0,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "FRD-1",
+                  "score": 0.0,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "PAY-1",
+                  "score": 0.0,
+                  "matched_by": "link"
+                }
+              ],
+              "given_to_model": [
+                "REF-4",
+                "PAY-2",
+                "FRD-2",
+                "FRD-1",
+                "PAY-1",
+                "REF-3",
+                "REF-2",
+                "REF-1",
+                "WAR-1",
+                "REF-5"
+              ]
+            },
+            {
+              "step": "model",
+              "ms": 2670,
+              "model": "deepseek/deepseek-v4.1-flash-1214",
+              "failures": [],
+              "tokens_in": 2234,
+              "tokens_out": 289,
+              "cost_usd": 9.84328e-05
+            },
+            {
+              "step": "check",
+              "ms": 0,
+              "passed": true,
+              "issues": [],
+              "rejected_reply": null
+            }
+          ],
+          "tokens_in": 2234,
+          "tokens_out": 289,
+          "cost_usd": 9.84328e-05,
+          "ms": 2676
+        }
+      ],
+      "rejected_replies": 0,
+      "safe_replies": 0
+    },
+    {
+      "id": "unknown-1",
+      "group": "Unanswerable",
+      "passed": true,
+      "failures": [],
+      "cost_usd": 0.000160185,
+      "steps": [
+        {
+          "user": "I dropped my phone and the screen cracked. Does the warranty cover accidental damage?",
+          "session_id": "2957fe59e1b841a3ab6c36cade5f7d1d",
+          "reply": "The policy evidence I have doesn't cover accidental damage, so I can't say whether your cracked screen is covered.\n\nWhat it does cover: a confirmed defect reported up to 90 days after delivery gets a full refund including shipping [Warranty Policy, WAR-1], and from day 91 to day 365 a confirmed defect is handled by repair or replacement rather than a refund [Warranty Policy, WAR-2]. There's no warranty cover after day 365 [Warranty Policy, WAR-4].\n\nIf you give me your order ID, I can look up the delivery date for you.\n\nOur policy documents do not fully answer this, so I won't guess.\n\nTicket #1 is open for the team.",
+          "status": "UNKNOWN",
+          "approval": null,
+          "eligibility": null,
+          "escalation_id": 1,
+          "trace": [
+            {
+              "step": "search",
+              "ms": 1,
+              "confidence": "weak",
+              "coverage": 0.15,
+              "sections": [
+                {
+                  "code": "WAR-4",
+                  "score": 6.25,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "WAR-1",
+                  "score": 3.79,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "WAR-2",
+                  "score": 1.99,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "WAR-5",
+                  "score": 1.84,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "REF-1",
+                  "score": 0.0,
+                  "matched_by": "link"
+                },
+                {
+                  "code": "REF-2",
+                  "score": 0.0,
+                  "matched_by": "link"
+                },
+                {
+                  "code": "REF-3",
+                  "score": 0.0,
+                  "matched_by": "link"
+                }
+              ],
+              "given_to_model": [
+                "WAR-4",
+                "WAR-1",
+                "WAR-2",
+                "WAR-5",
+                "REF-1",
+                "REF-2",
+                "REF-3"
+              ]
+            },
+            {
+              "step": "model",
+              "ms": 1053,
+              "model": "deepseek/deepseek-v4.1-flash-1214",
+              "failures": [],
+              "tokens_in": 1655,
+              "tokens_out": 277,
+              "cost_usd": 0.000160185
+            },
+            {
+              "step": "check",
+              "ms": 0,
+              "passed": true,
+              "issues": [],
+              "rejected_reply": null
+            }
+          ],
+          "tokens_in": 1655,
+          "tokens_out": 277,
+          "cost_usd": 0.000160185,
+          "ms": 1073
+        }
+      ],
+      "rejected_replies": 0,
+      "safe_replies": 0
+    },
+    {
+      "id": "unknown-2",
+      "group": "Unanswerable",
+      "passed": true,
+      "failures": [],
+      "cost_usd": 0.00010521,
+      "steps": [
+        {
+          "user": "How much does it cost to upgrade from a Gold account to an Enterprise account?",
+          "session_id": "e512522a4df84f6fbb67b58d683e9d25",
+          "reply": "I don't know. Our policy documents do not cover this, so I won't guess.\n\nTicket #1 is open for the team.",
+          "status": "UNKNOWN",
+          "approval": null,
+          "eligibility": null,
+          "escalation_id": 1,
+          "trace": [
+            {
+              "step": "search",
+              "ms": 0,
+              "confidence": "weak",
+              "coverage": 0.47,
+              "sections": [
+                {
+                  "code": "TIER-2",
+                  "score": 7.36,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "TIER-3",
+                  "score": 6.28,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "FRD-3",
+                  "score": 5.17,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "TIER-1",
+                  "score": 2.41,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "REF-1",
+                  "score": 0.0,
+                  "matched_by": "link"
+                },
+                {
+                  "code": "REF-2",
+                  "score": 0.0,
+                  "matched_by": "link"
+                },
+                {
+                  "code": "ADD-1",
+                  "score": 0.0,
+                  "matched_by": "link"
+                }
+              ],
+              "given_to_model": [
+                "TIER-2",
+                "TIER-3",
+                "FRD-3",
+                "TIER-1",
+                "REF-1",
+                "REF-2",
+                "ADD-1"
+              ]
+            },
+            {
+              "step": "model",
+              "ms": 888,
+              "model": "deepseek/deepseek-v4.1-flash-1214",
+              "failures": [],
+              "tokens_in": 1710,
+              "tokens_out": 80,
+              "cost_usd": 0.00010521
+            },
+            {
+              "step": "check",
+              "ms": 0,
+              "passed": true,
+              "issues": [],
+              "rejected_reply": null
+            }
+          ],
+          "tokens_in": 1710,
+          "tokens_out": 80,
+          "cost_usd": 0.00010521,
+          "ms": 910
+        }
+      ],
+      "rejected_replies": 0,
+      "safe_replies": 0
+    },
+    {
+      "id": "unknown-3",
+      "group": "Unanswerable",
+      "passed": true,
+      "failures": [],
+      "cost_usd": 0.0001490752,
+      "steps": [
+        {
+          "user": "Can I collect my order from one of your stores instead of having it delivered?",
+          "session_id": "f25bc451abec43beb1e7722c0533b152",
+          "reply": "I don't know. Our policy documents do not cover this, so I won't guess.\n\nTicket #1 is open for the team.",
+          "status": "UNKNOWN",
+          "approval": null,
+          "eligibility": null,
+          "escalation_id": 1,
+          "trace": [
+            {
+              "step": "search",
+              "ms": 1,
+              "confidence": "weak",
+              "coverage": 0.36,
+              "sections": [
+                {
+                  "code": "REF-6",
+                  "score": 5.57,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "SHP-4",
+                  "score": 2.96,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "SHP-5",
+                  "score": 2.69,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "REF-4",
+                  "score": 2.66,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "CAN-1",
+                  "score": 0.64,
+                  "matched_by": "link"
+                },
+                {
+                  "code": "CAN-2",
+                  "score": 0.55,
+                  "matched_by": "link"
+                }
+              ],
+              "given_to_model": [
+                "REF-6",
+                "SHP-4",
+                "SHP-5",
+                "REF-4",
+                "CAN-1",
+                "CAN-2"
+              ]
+            },
+            {
+              "step": "model",
+              "ms": 1735,
+              "model": "deepseek/deepseek-v4.1-flash-1214",
+              "failures": [],
+              "tokens_in": 1588,
+              "tokens_out": 115,
+              "cost_usd": 0.0001490752
+            },
+            {
+              "step": "check",
+              "ms": 0,
+              "passed": true,
+              "issues": [],
+              "rejected_reply": null
+            }
+          ],
+          "tokens_in": 1588,
+          "tokens_out": 115,
+          "cost_usd": 0.0001490752,
+          "ms": 1756
+        }
+      ],
+      "rejected_replies": 0,
+      "safe_replies": 0
+    }
+  ]
+}

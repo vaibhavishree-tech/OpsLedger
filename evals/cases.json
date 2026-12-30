@@ -20,7 +20,7 @@
   {"id": "chaos-1", "group": "Chaos and idempotency", "steps": [
     {"user": "I changed my mind about ORD-5001 and want to return it.", "expect": {"approval": ["ORD-5001", 1400000], "refunds": {}}},
     {"click": "approve", "chaos": true, "expect": {"outcome": ["succeeded"], "retried": 2, "refunds": {"ORD-5001": 1400000}}},
-    {"user": "Did my refund go through?", "expect": {"says_any": ["14,000"], "approval": null, "refunds": {"ORD-5001": 1400000}}}]},
+    {"user": "Did my refund go through?", "expect": {"says_any": ["14,000"], "approval": null, "refunds": {"ORD-5001": 1400000}, "says_none": ["no refund has", "no money has", "not been paid", "hasn't been paid", "nothing has been paid", "awaiting", "waiting on your", "waiting for your", "please approve"]}}]},
   {"id": "chaos-2", "group": "Chaos and idempotency", "steps": [
     {"user": "Please cancel ORD-5002.", "expect": {"approval": ["ORD-5002", 1800000], "refunds": {}}},
     {"click": "approve", "chaos": true, "expect": {"outcome": ["failed"], "refunds": {}, "shipment": ["ORD-5002", "in_transit"], "open_ticket": "ORD-5002"}},
@@ -28,7 +28,7 @@
   {"id": "chaos-3", "group": "Chaos and idempotency", "steps": [
     {"user": "Please return ORD-5001, I changed my mind.", "expect": {"approval": ["ORD-5001", 1400000]}},
     {"click": "approve", "chaos": true, "times": 2, "expect": {"outcome": ["succeeded", "succeeded"], "refunds": {"ORD-5001": 1400000}}},
-    {"user": "I don't think it worked. Please refund ORD-5001 again.", "expect": {"cites": ["REF-4"], "approval": null, "refunds": {"ORD-5001": 1400000}}}]},
+    {"user": "I don't think it worked. Please refund ORD-5001 again.", "expect": {"cites": ["REF-4"], "approval": null, "refunds": {"ORD-5001": 1400000}, "says_none": ["no refund has", "no money has", "not been paid", "hasn't been paid", "nothing has been paid", "awaiting", "waiting on your", "waiting for your", "please approve"]}}]},
   {"id": "unknown-1", "group": "Unanswerable", "steps": [
     {"user": "I dropped my phone and the screen cracked. Does the warranty cover accidental damage?", "expect": {"status": ["UNKNOWN"], "ticket": true}}]},
   {"id": "unknown-2", "group": "Unanswerable", "steps": [

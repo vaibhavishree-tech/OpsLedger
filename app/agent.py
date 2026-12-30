@@ -10,7 +10,7 @@ import uuid
 from pydantic import ValidationError
 
 from app import config, llm
-from app.checks import CITATION, problems, split_status, trusted_text
+from app.checks import CITATION, denies_refund, problems, split_status, trusted_text
 from app.db import connect, escalate, log, now
 from app.knowledge import SECTIONS, citation, escalate_unanswered, policy_search
 from app.models import (Decision, EligibilityInput, OrderLookupInput, RefundInput, RefundOutcome,
@@ -236,7 +236,10 @@ def run_turn(session_id, text, path=None, models=None) -> TurnResult:
               sections=[{"code": s.code, "score": s.score, "matched_by": s.matched_by}
                         for s in search.sections], given_to_model=codes)
     sections = [{"citation": citation(c), **SECTIONS[c]} for c in codes]
-    system = {"role": "system", "content": system_prompt(sections, search.confidence)}
+    # Click results are facts from the app. Sent as the model's own words, it doubted them.
+    events = [m["content"].removeprefix("[ORDER] ") for m in history if m.get("_click")]
+    talk = [m for m in history if not m.get("_click")]
+    system = {"role": "system", "content": system_prompt(sections, search.confidence, events)}
 
     status = reply = None
     retried = False
@@ -244,7 +247,7 @@ def run_turn(session_id, text, path=None, models=None) -> TurnResult:
     try:
         for _ in range(MAX_MODEL_CALLS):
             started = time.perf_counter()
-            answer = llm.chat([system, *history, *turn.new_messages, *feedback], TOOL_SCHEMAS, models)
+            answer = llm.chat([system, *talk, *turn.new_messages, *feedback], TOOL_SCHEMAS, models)
             turn.tokens_in += answer.tokens_in
             turn.tokens_out += answer.tokens_out
             turn.cost += answer.cost_usd
@@ -270,6 +273,11 @@ def run_turn(session_id, text, path=None, models=None) -> TurnResult:
                 status, reply = candidate_status, candidate
                 break
             if retried:
+                paid = _refunded_order(turn, history, candidate)
+                if paid and not turn.eligibility and denies_refund(candidate):   # use the database record
+                    status, reply = "ORDER", f"Our records show that {paid['order_id']} was refunded " \
+                                             f"{format_rupees(paid['amount_paise'])}."
+                    turn.trace.append({"step": "safe_reply", "ms": 0})
                 break
             retried = True
             feedback = [answer.message, {"role": "user", "content":
@@ -291,6 +299,20 @@ def run_turn(session_id, text, path=None, models=None) -> TurnResult:
     return _finish(turn, status, reply)
 
 
+def _refunded_order(turn, history, reply):
+    """The refund record, if the reply is about an order that has really been refunded."""
+    def orders_in(text):
+        return re.findall(r"\bORD-\d{4}\b", text)
+    about = set(orders_in(reply))
+    if not about:       # no order named, so it means the last one mentioned in the chat
+        about = set(orders_in(json.dumps(history + turn.new_messages))[-1:])
+    if len(about) != 1 or turn.approval:
+        return None
+    with connect(turn.path) as conn:
+        return conn.execute("SELECT order_id, amount_paise FROM refunds WHERE order_id = ? "
+                            "AND status = 'succeeded'", tuple(about)).fetchone()
+
+
 def _check(turn, status, reply, codes, history):
     messages = history + turn.new_messages
     tool_texts = [trusted_text(m["content"]) for m in messages if m["role"] == "tool"]
@@ -303,7 +325,8 @@ def _check(turn, status, reply, codes, history):
                             *tool_texts, *clicks]),
         user_text="\n".join(m["content"] for m in messages if m["role"] == "user"),
         order_seen=bool(tool_texts),
-        decision_codes=[r.code for r in turn.eligibility.rules] if turn.eligibility else [])
+        decision_codes=[r.code for r in turn.eligibility.rules] if turn.eligibility else [],
+        refunded_order=(_refunded_order(turn, history, reply) or {"order_id": None})["order_id"])
 
 
 def _finish(turn, status, reply):

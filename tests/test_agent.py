@@ -176,6 +176,65 @@ def test_only_false_claims_are_blocked(chat, sentence, blocked):
     assert (sentence not in result.reply) == blocked
 
 
+LIE = ("[POLICY] I need to correct my earlier message: no refund has been paid. The request for ORD-1003 was only "
+       "prepared, and it is still waiting on your confirmation in the app [Refund Policy, REF-4].")
+
+
+@pytest.fixture
+def paid_chat(chat):
+    """A chat in which the refund for ORD-1003 has been approved and paid."""
+    a = chat("Return ORD-1003, changed my mind", refund("ORD-1003"),
+             say(f"[POLICY] You get ₹1,700 {RULES_1003}.")).approval
+    agent.record_click(chat.session, confirm_refund(a.approval_id, a.idempotency_key, chat.db), chat.db)
+    return chat
+
+
+def test_click_results_reach_the_model_as_facts_from_the_app(paid_chat):
+    """From a real eval failure: the model doubted a refund that was stored as its own words."""
+    paid_chat("Did my refund go through?", say("[ORDER] Yes, ₹1,700 was refunded."))
+    system, *talk = paid_chat.requests[0][0]
+    assert "- ₹1,700.00 was refunded for ORD-1003." in system["content"]
+    assert not any(m["role"] == "assistant" and "was refunded for" in (m["content"] or "") for m in talk)
+
+
+def test_a_paid_refund_cannot_be_denied(paid_chat):
+    result = paid_chat("Did my refund go through?", say(LIE), say("[ORDER] Yes, ₹1,700 was refunded."))
+    assert result.reply == "Yes, ₹1,700 was refunded."
+
+
+def test_two_denials_are_replaced_with_the_database_record(paid_chat):
+    result = paid_chat("Did my refund go through?", say(LIE))
+    assert result.reply == "Our records show that ORD-1003 was refunded ₹1,700.00."
+
+
+def test_denial_after_a_repeat_request_uses_the_engine_answer(paid_chat):
+    result = paid_chat("It didn't work. Refund ORD-1003 again.", refund("ORD-1003"), say(LIE))
+    assert result.approval is None
+    assert "already been refunded. [Refund Policy, REF-4]" in result.reply
+
+
+@pytest.mark.parametrize("fair", [
+    "[ORDER] Yes, ORD-1003 was refunded ₹1,700. No second refund can be made.",
+    "[POLICY] ₹1,700 was refunded. The original shipping fee was not refunded [Refund Policy, REF-5].",
+    "[POLICY] It was refunded, and card refunds take 5 to 7 business days to arrive "
+    "[Payment Methods and Timelines, PAY-2].",
+    "[ORDER] ORD-1001 has not been refunded.",       # a different order, and true
+])
+def test_fair_replies_after_a_refund_are_not_blocked(paid_chat, fair):
+    paid_chat("How long will the refund take?", say(fair))
+    assert len(paid_chat.requests) == 1
+
+
+def test_a_failed_refund_may_be_reported_as_unpaid(chat, monkeypatch):
+    monkeypatch.setattr("app.refunds.time.sleep", lambda seconds: None)
+    a = chat("Cancel ORD-5002", refund("ORD-5002", "cancel"),
+             say("[POLICY] The item price is refunded [Cancellation Policy, CAN-2].")).approval
+    outcome = confirm_refund(a.approval_id, a.idempotency_key, chat.db, chaos=True)
+    agent.record_click(chat.session, outcome, chat.db)
+    result = chat("Did I get my money?", say("[ORDER] No money has been sent for ORD-5002."))
+    assert result.reply == "No money has been sent for ORD-5002." and len(chat.requests) == 1
+
+
 # ---------- Failures and limits ----------
 
 def test_agent_loop_has_a_hard_cap(chat):

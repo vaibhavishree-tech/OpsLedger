@@ -25,6 +25,14 @@ STRONG_CLAIM = re.compile(rf"\bI(?:['’]ve|\s+have)?\s+{FILLER}{DONE}\b"
 WEAK_CLAIM = re.compile(rf"\b(?:was|were|is|are)\s+{FILLER}{DONE}\b", re.I)
 # "Nothing has been refunded yet" is true, so it must not count as a claim
 DENIAL = re.compile(r"\b(nothing|not|never|none|neither|no (?:refund|payment|money))\b|n['’]t\b", re.I)
+# Ways of saying that a refund did not happen
+SAYS_UNPAID = re.compile(
+    r"\bno (?:refund|money|payment)\b[^.]*\b(?:paid|sent|issued|made|processed|moved)\b"
+    r"|\bnothing\s+(?:has|have|was|is)\b[^.]*\b(?:paid|refunded|sent)\b"
+    r"|\b(?:has|have|was|were)(?:\s+not|n['’]t)\s+(?:yet\s+)?(?:been\s+)?"
+    r"(?:refunded|paid|sent|issued|processed|completed)\b"
+    r"|\b(?:awaiting|waiting\s+(?:for|on)|needs?)\b[^.]*\b(?:approval|approve|confirmation|confirm)\b"
+    r"|\bplease\s+(?:approve|confirm)\b", re.I)
 CONDITIONAL = re.compile(r"\b(if|once|when|after|until|unless|before)\b", re.I)
 
 
@@ -56,11 +64,19 @@ def trusted_text(tool_result):
     return json.dumps(data, ensure_ascii=False)
 
 
-def problems(status, reply, *, allowed_codes, evidence, user_text, order_seen, decision_codes):
+def denies_refund(reply):
+    """True if a reply says that a refund did not happen. The shipping fee is a separate matter."""
+    sentences = re.split(r"(?<=[.!?])\s+|\n", CITATION.sub("", reply))
+    return any(SAYS_UNPAID.search(s) and not re.search(r"\bshipping\b", s, re.I) for s in sentences)
+
+
+def problems(status, reply, *, allowed_codes, evidence, user_text, order_seen, decision_codes,
+             refunded_order=None):
     """List everything wrong with a reply. An empty list means it is safe to show.
 
     evidence is all trusted text: policy sections and tool results.
     decision_codes are the rules the engine used in this turn, if it made a decision.
+    refunded_order is set when the reply is about an order that the database shows as refunded.
     """
     found = []
     if status is None:
@@ -84,6 +100,10 @@ def problems(status, reply, *, allowed_codes, evidence, user_text, order_seen, d
         if missing:
             found.append("Each rule behind the decision needs its own citation, next to what it "
                          f"explains. Missing: {', '.join(missing)}.")
+
+    if refunded_order and denies_refund(reply):
+        found.append(f"The app confirms that {refunded_order} was refunded. Do not say or suggest that it "
+                     "was not, and do not ask for approval.")
 
     known = find_numbers(evidence)
     said_by_user = find_numbers(user_text)

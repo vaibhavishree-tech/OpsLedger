@@ -38,6 +38,8 @@
 | 34 | At startup, settle refunds that were interrupted by a crash | No refund stays half finished without anyone knowing |
 | 35 | The Chaos Mode toggle applies to one browser, not to the whole site | One visitor's test cannot break another's |
 | 36 | After a failed refund, a new request for that order goes to a person | Safer than letting the agent try again on an order with a troubled history |
+| 37 | Results of Approve and Reject clicks reach the model as facts from the app, not as its own earlier words | An eval showed the model taking back a true "refunded" message |
+| 38 | A reply that denies a refund recorded in the database is rejected | The database decides what happened, not the model |
 
 ## Known limits
 
