@@ -116,6 +116,7 @@ class RefundOutcome(Strict):
     amount_paise: int
     message: str
     replayed: bool      # True when a repeated click changed nothing
+    steps: list[str] = []   # what was tried, when something went wrong
 
 
 # ---------- Policy search ----------

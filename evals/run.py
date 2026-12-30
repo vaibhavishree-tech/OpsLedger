@@ -30,7 +30,7 @@ def query(db, sql):
         return [tuple(row) for row in conn.execute(sql)]
 
 
-def failures(expect, result, db):
+def failures(expect, result, outcomes, db):
     """Compare what happened with what the case expects."""
     wrong = []
 
@@ -57,6 +57,20 @@ def failures(expect, result, db):
         check("approval", expect["approval"], got, got == expect["approval"])
     if "ticket" in expect:
         check("ticket", expect["ticket"], result.escalation_id, bool(result.escalation_id) == expect["ticket"])
+    if "outcome" in expect:
+        got = [o.status for o in outcomes]
+        check("click results", expect["outcome"], got, got == expect["outcome"])
+        check("repeated clicks", "replayed", outcomes, all(o.replayed for o in outcomes[1:]))
+    if "retried" in expect:
+        got = sum("503" in step for step in outcomes[0].steps)
+        check("failed attempts before success", expect["retried"], got, got == expect["retried"])
+    if "shipment" in expect:
+        order_id, wanted = expect["shipment"]
+        got = dict(query(db, "SELECT order_id, status FROM shipments"))[order_id]
+        check("shipment", wanted, got, got == wanted)
+    if "open_ticket" in expect:
+        got = [r[0] for r in query(db, "SELECT order_id FROM escalations WHERE status = 'open'")]
+        check("open ticket", expect["open_ticket"], got, expect["open_ticket"] in got)
     if "expired" in expect:
         got = [r[0] for r in query(db, "SELECT order_id FROM approvals WHERE status = 'expired'")]
         check("expired approvals", expect["expired"], got, got == expect["expired"])
@@ -72,6 +86,7 @@ def run_case(case, model, folder):
     session, approval, result = agent.new_session(), None, None
     steps, wrong, cost = [], [], 0.0
     for number, step in enumerate(case["steps"], 1):
+        outcomes = []
         if "user" in step:
             result = agent.run_turn(session, step["user"], db, [model])
             approval = result.approval or approval
@@ -81,11 +96,19 @@ def run_case(case, model, folder):
             wrong.append(f"step {number}: there was no approval to click")
             break
         else:
-            act = confirm_refund if step["click"] == "approve" else reject_refund
-            outcome = act(approval.approval_id, approval.idempotency_key, db)
-            agent.record_click(session, outcome, db)
-            steps.append({"click": step["click"], **outcome.model_dump(mode="json")})
-        wrong += [f"step {number}: {w}" for w in failures(step.get("expect", {}), result, db)]
+            for _ in range(step.get("times", 1)):       # 2 means a double click
+                if step["click"] == "approve":
+                    outcome = confirm_refund(approval.approval_id, approval.idempotency_key, db,
+                                             chaos=step.get("chaos", False))
+                else:
+                    outcome = reject_refund(approval.approval_id, approval.idempotency_key, db)
+                if not outcome.replayed:
+                    agent.record_click(session, outcome, db)
+                outcomes.append(outcome)
+                recovery = outcome.model_dump(mode="json")
+                recovery["recovery"] = recovery.pop("steps")
+                steps.append({"click": step["click"], **recovery})
+        wrong += [f"step {number}: {w}" for w in failures(step.get("expect", {}), result, outcomes, db)]
     trace = [t for s in steps for t in s.get("trace", [])]
     return {"id": case["id"], "group": case["group"], "passed": not wrong,
             "failures": wrong, "cost_usd": cost, "steps": steps,

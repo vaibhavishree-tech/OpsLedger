@@ -18,7 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from app import agent, config
 from app.db import connect, create_tables
 from app.models import RefundOutcome
-from app.refunds import ApprovalError, confirm_refund, reject_refund
+from app.refunds import ApprovalError, confirm_refund, recover_interrupted, reject_refund
 from app.seed import reset_data
 
 STATIC = config.ROOT / "static"
@@ -62,6 +62,7 @@ async def lifespan(app):
         empty = conn.execute("SELECT COUNT(*) FROM orders").fetchone()[0] == 0
     if empty:
         reset_data()
+    recover_interrupted()
     yield
 
 
@@ -100,6 +101,7 @@ class DecisionRequest(Body):
     session_id: SessionId
     idempotency_key: str = Field(max_length=64)
     decision: Literal["approve", "reject"]
+    chaos: bool = False     # the Chaos Mode toggle; it affects only this click
 
 
 def visitor(request: Request) -> str:
@@ -134,9 +136,11 @@ def decide(approval_id: str, body: DecisionRequest) -> RefundOutcome:
     with connect() as conn:     # check first, so a refund never runs without a chat to report to
         if not conn.execute("SELECT 1 FROM sessions WHERE id = ?", (body.session_id,)).fetchone():
             raise HTTPException(404, "This chat has ended. Please start a new one.")
-    act = confirm_refund if body.decision == "approve" else reject_refund
     try:
-        outcome = act(approval_id, body.idempotency_key)
+        if body.decision == "approve":
+            outcome = confirm_refund(approval_id, body.idempotency_key, chaos=body.chaos)
+        else:
+            outcome = reject_refund(approval_id, body.idempotency_key)
     except ApprovalError as error:
         raise HTTPException(404, str(error)) from error
     if not outcome.replayed:

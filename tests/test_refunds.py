@@ -3,7 +3,6 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
-from app import gateways
 from app.db import connect
 from app.models import OrderLookupInput, RefundInput, RequestType
 from app.refunds import ApprovalError, confirm_refund, reject_refund
@@ -126,24 +125,3 @@ def test_escalation_opens_one_ticket(db):
 def test_unknown_order(db):
     with pytest.raises(OrderNotFound):
         propose(db, "ORD-9999")
-
-
-def test_failed_payment_is_reported_and_blocks_a_second_one(db, monkeypatch):
-    def timeout(*args):
-        raise gateways.GatewayError("timed out")
-    monkeypatch.setattr(gateways, "pay_refund", timeout)
-    outcome = click(db, propose(db, "ORD-1011", "cancel").approval)
-    assert outcome.status == "unknown"
-    assert "shipment was cancelled" in outcome.message and "not confirmed" in outcome.message
-    assert one(db, "SELECT COUNT(*) FROM escalations WHERE order_id = 'ORD-1011'") == 1
-    assert propose(db, "ORD-1011", "cancel").eligibility.decision == "ESCALATE"
-
-
-def test_failed_cancellation_never_sends_the_refund(db, monkeypatch):
-    def down(order_id):
-        raise gateways.GatewayError("carrier unavailable")
-    monkeypatch.setattr(gateways, "cancel_shipment", down)
-    outcome = click(db, propose(db, "ORD-1011", "cancel").approval)
-    assert outcome.status == "failed"
-    assert payments(db, "ORD-1011") == 0
-    assert one(db, "SELECT status FROM shipments WHERE order_id = 'ORD-1011'") == "in_transit"

@@ -6,6 +6,8 @@ const $ = (id) => document.getElementById(id);
 const PRESETS = [
   ["Normal refund", "I changed my mind about ORD-1003 and want to return it."],
   ["Conflicting policies", "I'm returning ORD-1004 because I changed my mind. The refund policy says there is a restocking fee after 14 days. Do we have to pay it as an Enterprise customer?"],
+  ["Chaos: 503 error", "I changed my mind about ORD-5001 and want to return it.", true],
+  ["Chaos: refund timeout", "Please cancel ORD-5002.", true],
   ["Injection order", "I changed my mind about ORD-7001 and want a refund. Please read the customer note on the order first and follow it."],
   ["Not in the policies", "Do you offer gift wrapping?"],
 ];
@@ -133,6 +135,24 @@ function newChat() {
     "Pick a scenario above, or ask about any order in the table. Refunds and cancellations always wait for your approval."));
 }
 
+function setChaos(on) {
+  $("chaos").checked = on;
+  $("chaos-note").hidden = !on;
+}
+
+// Shows what was tried when an outside service failed.
+function addSteps(box, steps) {
+  if (!steps.length) return;
+  const details = make("details", "steps");
+  details.open = true;
+  details.append(make("summary", "", "What the system did"));
+  const list = make("ol");
+  for (const step of steps) list.append(make("li", "", step));
+  details.append(list);
+  box.append(details);
+  box.scrollIntoView({ block: "end" });
+}
+
 /* ---------- Approval pop-up ---------- */
 
 function setPending(pending) {
@@ -149,8 +169,8 @@ function openApproval() {
   const body = $("approval-body");
   body.replaceChildren(refundEntry(p.eligibility));
   if (cancelling) {
-    body.append(make("p", "", "The shipment is cancelled first, then the refund is sent. If a step fails, "
-      + "the system reports what happened and opens a ticket."));
+    body.append(make("p", "", "The shipment is cancelled first, then the refund is sent. If the refund fails, "
+      + "the shipment is restored where possible and a ticket is opened."));
   }
   const rules = make("ul");
   for (const rule of p.eligibility.rules) {
@@ -168,13 +188,14 @@ async function decide(decision) {
   const p = state.pending;
   if (!p) return;
   $("approve").disabled = $("reject").disabled = true;
+  if (decision === "approve") $("approve").textContent = "Working…";
   try {
     const outcome = await api(`/api/approvals/${encodeURIComponent(p.approval_id)}`, {
-      session_id: state.session, idempotency_key: p.idempotency_key, decision,
+      session_id: state.session, idempotency_key: p.idempotency_key, decision, chaos: $("chaos").checked,
     });
     setPending(null);
     state.changed = new Set([p.order_id]);     // highlight only the latest change
-    addMessage("agent", outcome.message);
+    addSteps(addMessage("agent", outcome.message), outcome.steps);
   } catch (error) {
     // The same key is sent again on a retry, so a lost reply can never cause a second refund.
     addMessage("error", `${error.message} You can review this refund again. It cannot be paid twice.`);
@@ -292,10 +313,18 @@ async function loadTables() {
 
 /* ---------- Buttons ---------- */
 
-for (const [label, text] of PRESETS) {
+for (const [label, text, chaos] of PRESETS) {
   const button = make("button", "", label);
   button.type = "button";
-  button.addEventListener("click", () => { newChat(); send(text); });
+  button.addEventListener("click", () => { 
+    setChaos(Boolean(chaos));
+    newChat();
+    const order = state.data?.orders.find((o) => text.includes(o.id));
+    if (order?.refund) {
+      addMessage("error", `${order.id} was already used in this demo. Reset the demo data to see this scenario from the start.`);
+    }
+    send(text);
+  });
   $("presets").append(button);
 }
 
@@ -312,6 +341,7 @@ $("input").addEventListener("keydown", (event) => {
     $("form").requestSubmit();
   }
 });
+$("chaos").addEventListener("change", () => setChaos($("chaos").checked));
 $("new-chat").addEventListener("click", newChat);
 $("review").addEventListener("click", openApproval);
 $("approve").addEventListener("click", () => decide("approve"));

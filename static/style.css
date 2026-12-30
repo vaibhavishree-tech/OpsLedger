@@ -41,6 +41,22 @@ button:disabled { opacity: .55; cursor: default; }
 .top-tools { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
 #today { color: var(--soft); margin-right: .4rem; }
 
+.switch { display: flex; align-items: center; gap: .45rem; padding: .4rem .2rem; cursor: pointer; }
+.switch input {
+  appearance: none; width: 2.6rem; height: 1.4rem; margin: 0; cursor: pointer; position: relative;
+  background: var(--sheet); border: 1px solid var(--ink); border-radius: .7rem;
+}
+.switch input::after {
+  content: ""; position: absolute; top: .15rem; left: .2rem; width: 1rem; height: 1rem;
+  border-radius: 50%; background: var(--ink);
+}
+.switch input:checked { background: var(--margin); border-color: var(--margin); }
+.switch input:checked::after { left: 1.35rem; background: #fff; }
+.chaos-note { margin: 0; padding: .5rem 1.25rem; background: #f7ddd8; color: #7a1f16; }
+.message .steps { font-size: .9rem; color: var(--soft); }
+.message .steps summary { cursor: pointer; }
+.message .steps ol { margin: .3rem 0 0; padding-left: 1.4rem; }
+
 main {
   flex: 1; min-height: 0; display: grid; gap: 1.25rem; padding: 1.25rem;
   grid-template-columns: minmax(22rem, 5fr) minmax(24rem, 6fr);

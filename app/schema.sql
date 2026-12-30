@@ -114,6 +114,11 @@ CREATE TABLE IF NOT EXISTS gateway_payments (
     paid_at          TEXT NOT NULL
 ) STRICT;
 
+-- Payments the provider has blocked, so they can never be made later.
+CREATE TABLE IF NOT EXISTS gateway_voided_keys (
+    idempotency_key  TEXT PRIMARY KEY
+) STRICT;
+
 CREATE TABLE IF NOT EXISTS action_log (
     id           INTEGER PRIMARY KEY,
     order_id     TEXT,

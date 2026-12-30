@@ -16,10 +16,13 @@
     </div>
     <div class="top-tools">
       <span id="today"></span>
+      <label class="switch"><input type="checkbox" id="chaos" role="switch"> Chaos Mode</label>
       <button id="new-chat" type="button">New chat</button>
       <button id="reset" type="button">Reset demo data</button>
     </div>
   </header>
+
+  <p class="chaos-note" id="chaos-note" hidden>Chaos Mode is on. ORD-5001 gets a temporary 503 from the refund service. ORD-5002 cancels its shipment, then the refund times out. All other orders work normally.</p>
 
   <main>
     <section class="chat" aria-label="Chat">

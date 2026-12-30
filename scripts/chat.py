@@ -2,6 +2,7 @@
 
 python -m scripts.chat            normal chat
 python -m scripts.chat --trace    also show each step
+python -m scripts.chat --chaos    Chaos Mode: ORD-5001 and ORD-5002 fail
 """
 import argparse
 import sys
@@ -22,6 +23,7 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser()
     parser.add_argument("--trace", action="store_true")
+    parser.add_argument("--chaos", action="store_true")
     args = parser.parse_args()
     if config.OPENROUTER_API_KEY in ("", "replace-me"):
         sys.exit("OPENROUTER_API_KEY is missing. Put it in the .env file.")
@@ -43,8 +45,12 @@ def main():
         if result.approval:
             a = result.approval
             answer = input(f"Approve {format_rupees(a.amount_paise)} for {a.order_id}? (yes/no): ")
-            act = confirm_refund if answer.strip().lower() in ("y", "yes") else reject_refund
-            outcome = act(a.approval_id, a.idempotency_key)
+            if answer.strip().lower() in ("y", "yes"):
+                outcome = confirm_refund(a.approval_id, a.idempotency_key, chaos=args.chaos)
+            else:
+                outcome = reject_refund(a.approval_id, a.idempotency_key)
+            for step in outcome.steps:
+                print(f"    {step}")
             agent.record_click(session, outcome)
             print(f"\n{outcome.message}\n")
 

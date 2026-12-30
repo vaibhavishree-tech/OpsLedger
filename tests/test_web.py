@@ -110,3 +110,15 @@ def test_unexpected_errors_do_not_leak_details(web, monkeypatch):
     monkeypatch.setattr(agent, "run_turn", broken)
     response = web.post("/api/chat", json={"message": "hi"})
     assert response.status_code == 500 and "secret" not in response.text
+
+
+@pytest.mark.parametrize("chaos, tries", [(True, 2), (False, 0)])
+def test_chaos_toggle_is_sent_with_the_click(web, monkeypatch, chaos, tries):
+    monkeypatch.setattr("app.refunds.time.sleep", lambda seconds: None)
+    replies = [refund("ORD-5001"), say("[POLICY] You get ₹14,000 [Refund Policy, REF-1] [Refund Policy, REF-5].")]
+    monkeypatch.setattr(llm, "chat", lambda *args: replies.pop(0))
+    proposal = web.post("/api/chat", json={"message": "Return ORD-5001, I changed my mind"}).json()
+    outcome = click(web, proposal, chaos=chaos).json()
+    assert outcome["status"] == "succeeded"
+    assert sum("503" in step for step in outcome["steps"]) == tries
+    assert payments() == 1

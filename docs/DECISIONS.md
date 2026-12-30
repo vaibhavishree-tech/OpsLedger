@@ -31,6 +31,13 @@
 | 27 | All visitors share one database, with a reset button | A refund made in one browser is also blocked in another, which is the main promise of the app |
 | 28 | The page adds all text as plain text, and the browser may run only our own files | A note on an order can never become code on the page |
 | 29 | Messages are limited per visitor and per day | The public page spends real model credit |
+| 30 | Up to 3 attempts, waiting 0.5 and then 1 second, always with the same key | Short failures heal themselves, and the provider can pay at most once |
+| 31 | After a timeout, ask the provider what happened before doing anything else | A timeout does not prove that the refund failed |
+| 32 | Block the payment for good before restoring the shipment | Otherwise a slow refund could still arrive, and the customer would keep both the item and the money |
+| 33 | If nobody can say whether the money moved, undo nothing and open a ticket | A wrong guess in either direction costs money |
+| 34 | At startup, settle refunds that were interrupted by a crash | No refund stays half finished without anyone knowing |
+| 35 | The Chaos Mode toggle applies to one browser, not to the whole site | One visitor's test cannot break another's |
+| 36 | After a failed refund, a new request for that order goes to a person | Safer than letting the agent try again on an order with a troubled history |
 
 ## Known limits
 

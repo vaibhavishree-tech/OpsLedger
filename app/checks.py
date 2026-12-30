@@ -100,7 +100,8 @@ def problems(status, reply, *, allowed_codes, evidence, user_text, order_seen, d
             found.append(f'This line has a policy number but no citation: "{line.strip()[:80]}"')
 
     finished = any(sign in evidence for sign in (
-        "succeeded", "already been refunded", "was refunded", '"shipment_status": "cancelled"'))
+        "succeeded", "already been refunded", "was refunded", "shipment was cancelled",
+        '"shipment_status": "cancelled"'))
     if not finished:
         for sentence in re.split(r"(?<=[.!?])\s+|\n", CITATION.sub("", reply)):
             claim = STRONG_CLAIM.search(sentence) or (status != "POLICY" and WEAK_CLAIM.search(sentence))
