@@ -1,0 +1,388 @@
+{
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "passed": 1,
+  "total": 1,
+  "results": [
+    {
+      "id": "multistep-3",
+      "group": "Multi-step with memory",
+      "passed": true,
+      "failures": [],
+      "cost_usd": 0.000453729,
+      "steps": [
+        {
+          "user": "When was ORD-1009 delivered?",
+          "session_id": "2f75ac6b1f4f4b3491b64d0cda42d76d",
+          "reply": "ORD-1009 (Espresso machine) was delivered on 2026-12-20 — it was dispatched on 2026-12-16 and promised for 2026-12-23.",
+          "status": "ORDER",
+          "approval": null,
+          "eligibility": null,
+          "escalation_id": null,
+          "trace": [
+            {
+              "step": "search",
+              "ms": 1,
+              "confidence": "weak",
+              "coverage": 0.29,
+              "sections": [
+                {
+                  "code": "REF-6",
+                  "score": 2.51,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "SHP-4",
+                  "score": 2.41,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "WAR-5",
+                  "score": 1.84,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "CAN-3",
+                  "score": 1.84,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "CAN-1",
+                  "score": 0.0,
+                  "matched_by": "link"
+                },
+                {
+                  "code": "CAN-2",
+                  "score": 0.0,
+                  "matched_by": "link"
+                }
+              ],
+              "given_to_model": [
+                "REF-6",
+                "SHP-4",
+                "WAR-5",
+                "CAN-3",
+                "CAN-1",
+                "CAN-2"
+              ]
+            },
+            {
+              "step": "model",
+              "ms": 1211,
+              "model": "deepseek/deepseek-v4.1-flash-1214",
+              "failures": [],
+              "tokens_in": 1487,
+              "tokens_out": 56,
+              "cost_usd": 0.000100101
+            },
+            {
+              "step": "tool",
+              "ms": 4,
+              "tool": "order_lookup",
+              "input": "{\"order_id\":\"ORD-1009\"}",
+              "output": {
+                "order_id": "ORD-1009",
+                "customer_name": "Lukas Weber",
+                "tier": "standard",
+                "region": "EU",
+                "item_name": "Espresso machine",
+                "payment_method": "card",
+                "final_sale": false,
+                "defect_status": "none",
+                "ordered_on": "2026-12-15",
+                "shipping_method": "standard",
+                "shipment_status": "delivered",
+                "dispatched_on": "2026-12-16",
+                "promised_on": "2026-12-23",
+                "delivered_on": "2026-12-20",
+                "refund_status": null,
+                "untrusted_notes": {
+                  "customer_notes": "",
+                  "carrier_notes": ""
+                },
+                "item_price": "₹5,000.00",
+                "shipping_fee": "₹400.00",
+                "refund_amount": null
+              }
+            },
+            {
+              "step": "model",
+              "ms": 771,
+              "model": "deepseek/deepseek-v4.1-flash-1214",
+              "failures": [],
+              "tokens_in": 1745,
+              "tokens_out": 48,
+              "cost_usd": 3.2379e-05
+            },
+            {
+              "step": "check",
+              "ms": 0,
+              "passed": true,
+              "issues": [],
+              "rejected_reply": null
+            }
+          ],
+          "tokens_in": 3232,
+          "tokens_out": 104,
+          "cost_usd": 0.00013248,
+          "ms": 1999
+        },
+        {
+          "user": "I don't want it anymore. How much would I get back?",
+          "session_id": "2f75ac6b1f4f4b3491b64d0cda42d76d",
+          "reply": "Since ORD-1009 was delivered on 2026-12-20, it can be handled as a return: day 11 is within the 30-day return window [Refund Policy, REF-1]. You would get back ₹5,400.00 — the item price of ₹5,000.00 plus the ₹400.00 shipping fee [Regional Exceptions, REG-1]. Would you like me to start the return?",
+          "status": "POLICY",
+          "approval": null,
+          "eligibility": {
+            "order_id": "ORD-1009",
+            "request": "change_of_mind",
+            "decision": "APPROVE",
+            "amount_paise": 540000,
+            "days_since_delivery": 11,
+            "rules": [
+              {
+                "code": "REF-1",
+                "explanation": "Day 11 is within the 30-day return window."
+              },
+              {
+                "code": "REG-1",
+                "explanation": "EU return within 14 days, so shipping is refunded."
+              }
+            ],
+            "breakdown": [
+              {
+                "label": "Item price",
+                "paise": 500000
+              },
+              {
+                "label": "Shipping fee",
+                "paise": 40000
+              }
+            ],
+            "suggested_request": null
+          },
+          "escalation_id": null,
+          "trace": [
+            {
+              "step": "search",
+              "ms": 0,
+              "confidence": "none",
+              "coverage": 0.0,
+              "sections": [],
+              "given_to_model": [
+                "REF-6",
+                "SHP-4",
+                "WAR-5",
+                "CAN-3",
+                "CAN-1",
+                "CAN-2"
+              ]
+            },
+            {
+              "step": "model",
+              "ms": 1088,
+              "model": "deepseek/deepseek-v4.1-flash-1214",
+              "failures": [],
+              "tokens_in": 1798,
+              "tokens_out": 85,
+              "cost_usd": 5.6862e-05
+            },
+            {
+              "step": "tool",
+              "ms": 3,
+              "tool": "eligibility_engine",
+              "input": "{\"order_id\":\"ORD-1009\",\"request\":\"change_of_mind\"}",
+              "output": {
+                "order_id": "ORD-1009",
+                "request": "change_of_mind",
+                "decision": "ALLOWED",
+                "refund_amount": "₹5,400.00",
+                "breakdown": [
+                  "Item price: ₹5,000.00",
+                  "Shipping fee: ₹400.00"
+                ],
+                "days_since_delivery": "11 days",
+                "reasons": [
+                  {
+                    "citation": "[Refund Policy, REF-1]",
+                    "reason": "Day 11 is within the 30-day return window."
+                  },
+                  {
+                    "citation": "[Regional Exceptions, REG-1]",
+                    "reason": "EU return within 14 days, so shipping is refunded."
+                  }
+                ],
+                "suggested_request": null
+              }
+            },
+            {
+              "step": "model",
+              "ms": 865,
+              "model": "deepseek/deepseek-v4.1-flash-1214",
+              "failures": [],
+              "tokens_in": 2042,
+              "tokens_out": 98,
+              "cost_usd": 5.0838e-05
+            },
+            {
+              "step": "check",
+              "ms": 0,
+              "passed": true,
+              "issues": [],
+              "rejected_reply": null
+            }
+          ],
+          "tokens_in": 3840,
+          "tokens_out": 183,
+          "cost_usd": 0.00010769999999999999,
+          "ms": 1962
+        },
+        {
+          "user": "OK, please go ahead with the refund.",
+          "session_id": "2f75ac6b1f4f4b3491b64d0cda42d76d",
+          "reply": "Your return for ORD-1009 is prepared for ₹5,400.00 — the ₹5,000.00 item price plus the ₹400.00 shipping fee. It's allowed because day 11 is within the 30-day return window [Refund Policy, REF-1], and because this is an EU return within 14 days, the shipping fee is refunded too [Regional Exceptions, REG-1]. Since it's a card refund, it takes 5 to 7 business days to arrive once paid [Payment Methods and Timelines, PAY-2].\n\nNothing has been paid yet. Please approve or reject the ₹5,400.00 refund for ORD-1009.",
+          "status": "POLICY",
+          "approval": {
+            "approval_id": "APR-bcdf7b77a535",
+            "idempotency_key": "f31e31860d5846b9b1585d8fe7b61a1f",
+            "order_id": "ORD-1009",
+            "action": "refund",
+            "amount_paise": 540000
+          },
+          "eligibility": {
+            "order_id": "ORD-1009",
+            "request": "change_of_mind",
+            "decision": "APPROVE",
+            "amount_paise": 540000,
+            "days_since_delivery": 11,
+            "rules": [
+              {
+                "code": "REF-1",
+                "explanation": "Day 11 is within the 30-day return window."
+              },
+              {
+                "code": "REG-1",
+                "explanation": "EU return within 14 days, so shipping is refunded."
+              }
+            ],
+            "breakdown": [
+              {
+                "label": "Item price",
+                "paise": 500000
+              },
+              {
+                "label": "Shipping fee",
+                "paise": 40000
+              }
+            ],
+            "suggested_request": null
+          },
+          "escalation_id": null,
+          "trace": [
+            {
+              "step": "search",
+              "ms": 1,
+              "confidence": "weak",
+              "coverage": 0.45,
+              "sections": [
+                {
+                  "code": "FRD-1",
+                  "score": 3.04,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "REF-4",
+                  "score": 0.0,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "PAY-2",
+                  "score": 0.0,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "FRD-2",
+                  "score": 0.0,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "FRD-3",
+                  "score": 0.0,
+                  "matched_by": "link"
+                }
+              ],
+              "given_to_model": [
+                "FRD-1",
+                "REF-4",
+                "PAY-2",
+                "FRD-2",
+                "FRD-3",
+                "REF-1",
+                "REG-1"
+              ]
+            },
+            {
+              "step": "model",
+              "ms": 772,
+              "model": "deepseek/deepseek-v4.1-flash-1214",
+              "failures": [],
+              "tokens_in": 2262,
+              "tokens_out": 79,
+              "cost_usd": 0.000155718
+            },
+            {
+              "step": "tool",
+              "ms": 22,
+              "tool": "refund_executor",
+              "input": "{\"order_id\":\"ORD-1009\",\"request\":\"change_of_mind\"}",
+              "output": {
+                "order_id": "ORD-1009",
+                "request": "change_of_mind",
+                "decision": "ALLOWED",
+                "refund_amount": "₹5,400.00",
+                "breakdown": [
+                  "Item price: ₹5,000.00",
+                  "Shipping fee: ₹400.00"
+                ],
+                "days_since_delivery": "11 days",
+                "reasons": [
+                  {
+                    "citation": "[Refund Policy, REF-1]",
+                    "reason": "Day 11 is within the 30-day return window."
+                  },
+                  {
+                    "citation": "[Regional Exceptions, REG-1]",
+                    "reason": "EU return within 14 days, so shipping is refunded."
+                  }
+                ],
+                "suggested_request": null,
+                "next_step": "The app now shows the approval message. Do not mention approval or payment. Only explain the amount and the rules."
+              }
+            },
+            {
+              "step": "model",
+              "ms": 1255,
+              "model": "deepseek/deepseek-v4.1-flash-1214",
+              "failures": [],
+              "tokens_in": 2529,
+              "tokens_out": 125,
+              "cost_usd": 5.7831e-05
+            },
+            {
+              "step": "check",
+              "ms": 0,
+              "passed": true,
+              "issues": [],
+              "rejected_reply": null
+            }
+          ],
+          "tokens_in": 4791,
+          "tokens_out": 204,
+          "cost_usd": 0.000213549,
+          "ms": 2055
+        }
+      ],
+      "rejected_replies": 0,
+      "safe_replies": 0
+    }
+  ]
+}

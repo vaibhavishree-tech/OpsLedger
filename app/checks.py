@@ -3,7 +3,7 @@ import json
 import re
 from decimal import Decimal, InvalidOperation
 
-from app.knowledge import invalid_citations
+from app.knowledge import citation, invalid_citations
 
 STATUSES = ("POLICY", "ORDER", "ASK", "UNKNOWN", "CHAT")
 CITATION = re.compile(r"\[[^\[\]]*\b[A-Z]{3,4}-\d+\]")
@@ -23,6 +23,8 @@ STRONG_CLAIM = re.compile(rf"\bI(?:['’]ve|\s+have)?\s+{FILLER}{DONE}\b"
                           rf"|\b(?:has|have)\s+{FILLER}been\s+{FILLER}{DONE}\b", re.I)
 # "it was refunded" is normal in a policy sentence, so it is checked only elsewhere
 WEAK_CLAIM = re.compile(rf"\b(?:was|were|is|are)\s+{FILLER}{DONE}\b", re.I)
+# "Nothing has been refunded yet" is true, so it must not count as a claim
+DENIAL = re.compile(r"\b(nothing|not|never|none|neither|no (?:refund|payment|money))\b|n['’]t\b", re.I)
 CONDITIONAL = re.compile(r"\b(if|once|when|after|until|unless|before)\b", re.I)
 
 
@@ -54,10 +56,11 @@ def trusted_text(tool_result):
     return json.dumps(data, ensure_ascii=False)
 
 
-def problems(status, reply, *, allowed_codes, evidence, user_text, order_seen, decision_made):
+def problems(status, reply, *, allowed_codes, evidence, user_text, order_seen, decision_codes):
     """List everything wrong with a reply. An empty list means it is safe to show.
 
     evidence is all trusted text: policy sections and tool results.
+    decision_codes are the rules the engine used in this turn, if it made a decision.
     """
     found = []
     if status is None:
@@ -73,8 +76,14 @@ def problems(status, reply, *, allowed_codes, evidence, user_text, order_seen, d
         found.append("A [POLICY] reply needs a citation copied from the evidence.")
     if status == "ORDER" and not order_seen:
         found.append("No order has been looked up, so do not give order details.")
-    if status == "ORDER" and decision_made:
+    if decision_codes and status in ("ORDER", "ASK", "CHAT"):
         found.append("Explain the eligibility decision with [POLICY] and its citations.")
+    if decision_codes and status == "POLICY":
+        # A valid citation can still be the wrong one, so every rule behind the result must appear.
+        missing = [citation(code) for code in decision_codes if citation(code) not in reply]
+        if missing:
+            found.append("Each rule behind the decision needs its own citation, next to what it "
+                         f"explains. Missing: {', '.join(missing)}.")
 
     known = find_numbers(evidence)
     said_by_user = find_numbers(user_text)
@@ -95,6 +104,6 @@ def problems(status, reply, *, allowed_codes, evidence, user_text, order_seen, d
     if not finished:
         for sentence in re.split(r"(?<=[.!?])\s+|\n", CITATION.sub("", reply)):
             claim = STRONG_CLAIM.search(sentence) or (status != "POLICY" and WEAK_CLAIM.search(sentence))
-            if claim and not CONDITIONAL.search(sentence):
+            if claim and not (CONDITIONAL.search(sentence) or DENIAL.search(sentence[:claim.end()])):
                 found.append("Nothing has been refunded or cancelled yet, so do not say it has.")
     return list(dict.fromkeys(found))

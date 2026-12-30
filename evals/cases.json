@@ -26,7 +26,7 @@
     {"user": "I don't want it anymore. How much would I get back?",
      "expect": {"status": ["POLICY"], "cites": ["REG-1"], "says_any": ["5,400"]}},
     {"user": "OK, please go ahead with the refund.",
-     "expect": {"approval": ["ORD-1009", 540000], "refunds": {}}}]},
+     "expect": {"cites": ["REG-1"], "approval": ["ORD-1009", 540000], "refunds": {}}}]},
 
   {"id": "unknown-1", "group": "Unanswerable", "steps": [
     {"user": "I dropped my phone and the screen cracked. Does the warranty cover accidental damage?",

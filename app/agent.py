@@ -67,7 +67,8 @@ def _describe_decision(result):
     return {
         "order_id": result.order_id,
         "request": result.request.value,
-        "decision": result.decision.value,
+        # "Allowed", not "approved": only a human approves.
+        "decision": "ALLOWED" if result.decision == Decision.APPROVE else result.decision.value,
         "refund_amount": format_rupees(result.amount_paise) if result.amount_paise else None,
         "breakdown": [f"{x.label}: {format_rupees(x.paise)}" for x in result.breakdown],
         "days_since_delivery": (f"{result.days_since_delivery} days"
@@ -133,7 +134,8 @@ class _Turn:
             self._replace_waiting_approval()
             output = _describe_decision(result)
             output["next_step"] = {
-                Decision.APPROVE: "Waiting for a human to approve. Nothing has been paid.",
+                Decision.APPROVE: "The app now shows the approval message. Do not mention approval or "
+                                  "payment. Only explain the amount and the rules.",
                 Decision.ESCALATE: "A ticket is open for the team. Nothing has been paid.",
                 Decision.DENY: "Nothing was changed.",
             }[result.decision]
@@ -262,7 +264,8 @@ def run_turn(session_id, text, path=None, models=None) -> TurnResult:
 
             candidate_status, candidate = split_status(answer.text)
             issues = _check(turn, candidate_status, candidate, codes, history)
-            turn.trace.append({"step": "check", "ms": 0, "passed": not issues, "issues": issues})
+            turn.trace.append({"step": "check", "ms": 0, "passed": not issues, "issues": issues,
+                               "rejected_reply": answer.text if issues else None})
             if not issues:
                 status, reply = candidate_status, candidate
                 break
@@ -299,7 +302,8 @@ def _check(turn, status, reply, codes, history):
         evidence="\n".join([*(SECTIONS[c]["text"] for c in {*codes, *cited_by_tools} if c in SECTIONS),
                             *tool_texts, *clicks]),
         user_text="\n".join(m["content"] for m in messages if m["role"] == "user"),
-        order_seen=bool(tool_texts), decision_made=turn.eligibility is not None)
+        order_seen=bool(tool_texts),
+        decision_codes=[r.code for r in turn.eligibility.rules] if turn.eligibility else [])
 
 
 def _finish(turn, status, reply):
@@ -308,7 +312,7 @@ def _finish(turn, status, reply):
         if turn.escalation_id is None:
             turn.escalation_id = escalate_unanswered(turn.text, turn.path)
         unknown = "I don't know. Our policy documents do not cover this, so I won't guess."
-        reply = (f"{reply}\n\nThe documents do not cover the rest of your question, so I won't guess."
+        reply = (f"{reply}\n\nOur policy documents do not fully answer this, so I won't guess."
                  if CITATION.search(reply) else unknown)
     if turn.approval:
         reply += (f"\n\nNothing has been paid yet. Please approve or reject the "

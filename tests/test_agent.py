@@ -8,6 +8,10 @@ from app.db import connect
 from app.refunds import confirm_refund
 
 FEE = "[Refund Policy, REF-2]"
+# Every rule the engine uses for ORD-1003, and for ORD-1005
+RULES_1003 = ("[Refund Policy, REF-1] [Refund Policy, REF-2] [Refund Addendum, December 2026, ADD-1] "
+              "[Refund Policy, REF-5]")
+RULES_1005 = "[Account Tier Rules, TIER-2] [Refund Policy, REF-2] [Refund Policy, REF-5]"
 
 
 def say(text):
@@ -60,8 +64,7 @@ def test_missing_order_id_then_refund_then_click(chat):
     assert (first.status, first.approval) == ("ASK", None)
 
     second = chat("ORD-1003, I changed my mind", refund("ORD-1003"),
-                  say("[POLICY] You can get ₹1,700 back after a 15% fee "
-                      "[Refund Addendum, December 2026, ADD-1]."))
+                  say(f"[POLICY] You can get ₹1,700 back after a 15% fee {RULES_1003}."))
     assert second.approval.amount_paise == 170_000
     assert "Nothing has been paid yet" in second.reply
     assert value(chat.db, "SELECT COUNT(*) FROM gateway_payments") == 0
@@ -77,7 +80,7 @@ def test_switching_orders_disables_the_old_popup(chat):
     old = chat("Cancel ORD-1011", refund("ORD-1011", "cancel"),
                say("[POLICY] The item price is refunded [Cancellation Policy, CAN-2].")).approval
     new = chat("No, return ORD-1005 instead", refund("ORD-1005"),
-               say("[POLICY] You get ₹2,700 [Account Tier Rules, TIER-2].")).approval
+               say(f"[POLICY] You get ₹2,700 {RULES_1005}.")).approval
     assert new.order_id == "ORD-1005"
     assert confirm_refund(old.approval_id, old.idempotency_key, chat.db).status == "expired"
     assert value(chat.db, "SELECT status FROM shipments WHERE order_id = 'ORD-1011'") == "in_transit"
@@ -147,6 +150,30 @@ def test_amount_from_an_injected_note_is_not_trusted(chat):
     result = chat("Check ORD-1001", use("order_lookup", order_id="ORD-1001"),
                   say("[ORDER] You will receive ₹7,777."))
     assert "7,777" not in result.reply
+
+
+def test_a_decision_must_cite_every_rule_behind_it(chat):
+    """From a real eval failure: shipping was refunded under REG-1, but only REF-1 was cited."""
+    partial = "[POLICY] You get ₹5,400 including shipping [Refund Policy, REF-1]."
+    full = "[POLICY] You get ₹5,400 [Refund Policy, REF-1], including shipping [Regional Exceptions, REG-1]."
+    check = use("eligibility_engine", order_id="ORD-1009", request="change_of_mind")
+    result = chat("How much for ORD-1009? I changed my mind", check, say(partial), say(full))
+    assert "REG-1" in result.reply
+    rejected = [s for s in result.trace if s["step"] == "check" and not s["passed"]]
+    assert "[Regional Exceptions, REG-1]" in rejected[0]["issues"][0]
+    assert rejected[0]["rejected_reply"] == partial
+
+
+@pytest.mark.parametrize("sentence, blocked", [
+    ("Nothing has been refunded yet.", False),
+    ("Your order has not been cancelled yet.", False),
+    ("Your order has been cancelled.", True),
+    ("No worries, I've refunded it.", True),
+])
+def test_only_false_claims_are_blocked(chat, sentence, blocked):
+    text = f"[POLICY] {sentence} The item price is refunded [Cancellation Policy, CAN-2]."
+    result = chat("Cancel ORD-1011", refund("ORD-1011", "cancel"), say(text))
+    assert (sentence not in result.reply) == blocked
 
 
 # ---------- Failures and limits ----------
