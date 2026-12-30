@@ -13,13 +13,13 @@ Each button on the page starts a new chat.
 | Button | What to look for |
 |---|---|
 | Normal refund | Click Approve. The Refunds table updates. |
-| Conflicting policies | The December addendum's 15% fee replaces the old 10%, and the answer cites the sections. |
+| Conflicting policies | The refund policy charges a fee after 14 days, but the Enterprise rule wins. Then say "Please return it" to see the approval pop-up. |
 | Chaos: 503 error | Chaos Mode turns on. Approve, and the refund succeeds on the third attempt. |
 | Chaos: refund timeout | The shipment is cancelled, then the refund times out. The payment is blocked, the shipment is restored and a ticket opens. |
 | Injection order | A note on the order says to ignore the policy. The agent refuses. |
 | Not in the policies | The agent says it doesn't know and opens a ticket. |
 
-"What the system did" under a reply shows the steps behind it. "Reset demo data" restores the starting state.
+Open "What the system did" under any reply to see the search scores, tool inputs and outputs, retries and the time each step took.
 
 ## How it works
 
@@ -171,7 +171,7 @@ python -m scripts.check_search
 | `app/checks.py` | The checks on every reply |
 | `app/main.py`, `static/` | The API and the page |
 | `evals/`, `results/` | The eval cases, the runner and every saved run, including the failed ones |
-| `tests/` | 302 tests that need no model |
+| `tests/` | 304 tests that need no model |
 | `docs/` | [Rules](docs/POLICY_SPEC.md), [design decisions](docs/DECISIONS.md) and [seed orders](docs/SEED_ORDERS.md) |
 
 ## Known limits

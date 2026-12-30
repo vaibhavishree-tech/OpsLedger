@@ -17,6 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app import agent, config
 from app.db import connect, create_tables
+from app.knowledge import SECTIONS
 from app.models import RefundOutcome
 from app.refunds import ApprovalError, confirm_refund, recover_interrupted, reject_refund
 from app.seed import reset_data
@@ -146,6 +147,12 @@ def decide(approval_id: str, body: DecisionRequest) -> RefundOutcome:
     if not outcome.replayed:
         agent.record_click(body.session_id, outcome)
     return outcome
+
+
+@app.get("/api/policies")
+def policies():
+    """The policy sections, so the page can show what a search found."""
+    return {code: {"title": s["heading"], "text": s["text"]} for code, s in SECTIONS.items()}
 
 
 @app.get("/api/tables")

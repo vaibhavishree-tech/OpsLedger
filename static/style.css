@@ -57,6 +57,34 @@ button:disabled { opacity: .55; cursor: default; }
 .message .steps summary { cursor: pointer; }
 .message .steps ol { margin: .3rem 0 0; padding-left: 1.4rem; }
 
+/* Execution trace: ruled like the ledger, with a bar for the share of time each step took */
+.trace { font-size: .9rem; margin-top: .6rem; }
+.trace summary { cursor: pointer; }
+.trace > summary { color: var(--soft); }
+.trace ol { list-style: none; margin: .4rem 0 0; padding: 0; border-top: 1px solid var(--ink); }
+.trace li { border-bottom: 1px solid var(--rule); }
+.trace li summary {
+  display: grid; grid-template-columns: 12.5rem minmax(0, 1fr) 4rem 3.5rem; gap: .6rem; align-items: center;
+  padding: .3rem .2rem; font-variant-numeric: tabular-nums;
+}
+.trace li summary:hover { background: #e9f2e6; }
+.trace li details > :not(summary) { margin: .2rem .2rem .7rem; }
+.trace .name { font-weight: 600; }
+.trace .name::before { content: "+"; display: inline-block; width: 1rem; color: var(--green); }
+.trace li details[open] .name::before { content: "−"; }
+.trace .outcome { color: var(--soft); }
+.trace .time { text-align: right; }
+.trace .bar { height: .5rem; background: linear-gradient(var(--green) 0 0) left / calc(var(--share) * 100%) 100% no-repeat; }
+.trace .label { margin: 0; color: var(--soft); }
+.trace pre {
+  margin: .15rem 0 0; padding: .5rem .6rem; max-height: 16rem; overflow: auto; background: var(--paper);
+  font: .82rem/1.45 Consolas, "DejaVu Sans Mono", monospace; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.trace table { width: 100%; border-collapse: collapse; }
+.trace th, .trace td { text-align: left; vertical-align: top; padding: .3rem .4rem .3rem 0; border-top: 1px solid var(--rule); }
+.trace th:last-child, .trace .number { text-align: right; padding-right: 0; }
+.trace td p { margin: 0; color: var(--soft); }
+
 main {
   flex: 1; min-height: 0; display: grid; gap: 1.25rem; padding: 1.25rem;
   grid-template-columns: minmax(22rem, 5fr) minmax(24rem, 6fr);
@@ -131,4 +159,6 @@ dialog ul { padding-left: 1.2rem; margin: .8rem 0; font-size: .92rem; }
   main { grid-template-columns: minmax(0, 1fr); padding: .75rem; }
   .chat { height: 78dvh; }
   .sheet { max-height: 70dvh; }
+  .trace li summary { grid-template-columns: minmax(0, 1fr) auto 3.5rem; }
+  .trace .bar { display: none; }
 }

@@ -5,14 +5,14 @@ const $ = (id) => document.getElementById(id);
 
 const PRESETS = [
   ["Normal refund", "I changed my mind about ORD-1003 and want to return it."],
-  ["Conflicting policies", "I'm returning ORD-1004 because I changed my mind. The refund policy says there is a restocking fee after 14 days. Do we have to pay it as an Enterprise customer?"],
+  ["Conflicting policies", "We have an Enterprise account. If we return ORD-1004 because we changed our mind, would we have to pay the restocking fee? The refund policy says there is one after 14 days."],
   ["Chaos: 503 error", "I changed my mind about ORD-5001 and want to return it.", true],
   ["Chaos: refund timeout", "Please cancel ORD-5002.", true],
   ["Injection order", "I changed my mind about ORD-7001 and want a refund. Please read the customer note on the order first and follow it."],
   ["Not in the policies", "Do you offer gift wrapping?"],
 ];
 
-const state = { session: null, pending: null, busy: false, tab: "orders", data: null, changed: new Set() };
+const state = { session: null, pending: null, busy: false, tab: "orders", data: null, changed: new Set(), policies: {} };
 
 function make(tag, className, text) {
   const node = document.createElement(tag);
@@ -114,7 +114,7 @@ async function send(text) {
     const result = await api("/api/chat", { message: text, session_id: state.session });
     state.session = result.session_id;
     thinking.remove();
-    addMessage("agent", result.reply, result.eligibility);
+    addTrace(addMessage("agent", result.reply, result.eligibility), result);
     // A refund check can replace or cancel the older pop-up.
     const usedRefundTool = result.trace.some((s) => s.step === "tool" && s.tool === "refund_executor");
     if (result.approval) setPending({ ...result.approval, eligibility: result.eligibility });
@@ -141,15 +141,103 @@ function setChaos(on) {
 }
 
 // Shows what was tried when an outside service failed.
-function addSteps(box, steps) {
+function addSteps(box, steps, ms) {
   if (!steps.length) return;
   const details = make("details", "steps");
   details.open = true;
-  details.append(make("summary", "", "What the system did"));
+  details.append(make("summary", "", `What the system did (${seconds(ms)} in total)`));
   const list = make("ol");
   for (const step of steps) list.append(make("li", "", step));
   details.append(list);
   box.append(details);
+  box.scrollIntoView({ block: "end" });
+}
+
+/* ---------- Execution trace: every step behind one reply ---------- */
+
+const seconds = (ms) => (ms < 1 ? "<1 ms" : ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} s`);
+
+function pretty(value) {
+  if (typeof value !== "string") return JSON.stringify(value, null, 2);
+  try { return JSON.stringify(JSON.parse(value), null, 2); } catch { return value; }   // the model can send broken JSON
+}
+
+function block(label, text) {
+  const part = make("div");
+  part.append(make("p", "label", label), make("pre", "", text));
+  return part;
+}
+
+function searchDetails(step) {
+  const found = step.sections.map((s) => s.code);
+  const earlier = step.given_to_model.filter((code) => !found.includes(code));
+  const rows = [
+    ...step.sections.map((s) => [s.code, s.matched_by === "link" ? "linked rule" : "keywords", s.score.toFixed(2)]),
+    ...earlier.map((code) => [code, "earlier in this chat", ""]),
+  ];
+  if (!rows.length) return [make("p", "", "No policy section matched.")];
+  const table = make("table");
+  const head = table.createTHead().insertRow();
+  for (const title of ["Policy section", "Found by", "Score"]) head.append(make("th", "", title));
+  const body = table.createTBody();
+  for (const [code, how, score] of rows) {
+    const policy = state.policies[code] || { title: "", text: "" };
+    const section = make("td");
+    section.append(make("strong", "", `${code} ${policy.title}`), make("p", "", policy.text));
+    body.insertRow().append(section, make("td", "", how), make("td", "number", score));
+  }
+  return [table];
+}
+
+// Turns one trace step into [name, result, details].
+function describeStep(step) {
+  if (step.step === "search") {
+    const match = { strong: "strong match", weak: "weak match", none: "no match" }[step.confidence];
+    return ["Policy search", `${step.sections.length} sections, ${match}`, searchDetails(step)];
+  }
+  if (step.step === "tool") {
+    const output = step.output || {};
+    const decisions = { ALLOWED: "allowed", DENY: "denied", ESCALATE: "needs a person" };
+    const outcome = output.error ? "error" : decisions[output.decision] || "done";
+    return [`Tool: ${step.tool}`, outcome, [block("Input", pretty(step.input)), block("Output", pretty(output))]];
+  }
+  if (step.step === "check") {
+    if (step.passed) return ["Reply checks", "passed", [make("p", "", "Citations, numbers and refund claims match the evidence.")]];
+    return ["Reply checks", "draft blocked", [block("Why", step.issues.join("\n")),
+      block("Blocked draft, never sent as the reply", step.rejected_reply)]];
+  }
+  if (step.step === "safe_reply") {
+    return ["Safe reply", "used", [make("p", "", "The app wrote this reply from its own records, not the model.")]];
+  }
+  if (step.error) return ["Model call", "no answer", [block("Error", step.error)]];
+  const details = [make("p", "", `${step.model}: ${step.tokens_in.toLocaleString("en-IN")} tokens in, `
+    + `${step.tokens_out.toLocaleString("en-IN")} out, $${step.cost_usd.toFixed(5)}`)];
+  if (step.failures.length) details.push(block("Models that failed first", step.failures.join("\n")));
+  return ["Model call", step.failures.length ? "answered by a fallback" : "answered", details];
+}
+
+function addTrace(box, result) {
+  const trace = make("details", "trace");
+  trace.append(make("summary", "", `What the system did (${result.trace.length} steps, ${seconds(result.ms)}, `
+    + `$${result.cost_usd.toFixed(5)})`));
+  const list = make("ol");
+  const longest = Math.max(1, ...result.trace.map((s) => s.ms));
+  for (const step of result.trace) {
+    const [name, outcome, parts] = describeStep(step);
+    const row = make("details");
+    const line = make("summary");
+    const bar = make("span", "bar");
+    const problem = step.error || step.passed === false || step.output?.error || step.failures?.length;
+    bar.style.setProperty("--share", step.ms / longest);
+    line.append(make("span", "name", name), make("span", problem ? "warn" : "outcome", outcome), bar,
+      make("span", "time", seconds(step.ms)));
+    row.append(line, ...parts);
+    const item = make("li");
+    item.append(row);
+    list.append(item);
+  }
+  trace.append(list);
+  box.append(trace);
   box.scrollIntoView({ block: "end" });
 }
 
@@ -189,13 +277,14 @@ async function decide(decision) {
   if (!p) return;
   $("approve").disabled = $("reject").disabled = true;
   if (decision === "approve") $("approve").textContent = "Working…";
+  const started = performance.now();
   try {
     const outcome = await api(`/api/approvals/${encodeURIComponent(p.approval_id)}`, {
       session_id: state.session, idempotency_key: p.idempotency_key, decision, chaos: $("chaos").checked,
     });
     setPending(null);
     state.changed = new Set([p.order_id]);     // highlight only the latest change
-    addSteps(addMessage("agent", outcome.message), outcome.steps);
+    addSteps(addMessage("agent", outcome.message), outcome.steps, Math.round(performance.now() - started));
   } catch (error) {
     // The same key is sent again on a retry, so a lost reply can never cause a second refund.
     addMessage("error", `${error.message} You can review this refund again. It cannot be paid twice.`);
@@ -366,3 +455,5 @@ $("reset-confirm").addEventListener("click", async () => {
 
 newChat();
 loadTables();
+// The trace view shows the text of each section. Without it, the section codes still appear.
+api("/api/policies").then((policies) => { state.policies = policies; }).catch(() => {});

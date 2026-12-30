@@ -122,3 +122,17 @@ def test_chaos_toggle_is_sent_with_the_click(web, monkeypatch, chaos, tries):
     assert outcome["status"] == "succeeded"
     assert sum("503" in step for step in outcome["steps"]) == tries
     assert payments() == 1
+
+
+def test_the_page_gets_everything_the_trace_view_shows(web, proposal):
+    steps = {step["step"]: step for step in proposal["trace"]}
+    assert {"search", "model", "tool", "check"} <= set(steps)
+    assert all("ms" in step for step in proposal["trace"])
+    assert all({"code", "score", "matched_by"} <= set(section) for section in steps["search"]["sections"])
+    assert steps["tool"]["output"]["refund_amount"] == "₹1,700.00"
+
+
+def test_policy_text_for_the_trace_view_matches_the_documents(web):
+    policies = web.get("/api/policies").json()
+    assert "15%" in policies["ADD-1"]["text"]
+    assert set(policies) == set(main.SECTIONS)
