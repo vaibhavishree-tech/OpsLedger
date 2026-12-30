@@ -30,9 +30,11 @@ SAYS_UNPAID = re.compile(
     r"\bno (?:refund|money|payment)\b[^.]*\b(?:paid|sent|issued|made|processed|moved)\b"
     r"|\bnothing\s+(?:has|have|was|is)\b[^.]*\b(?:paid|refunded|sent)\b"
     r"|\b(?:has|have|was|were)(?:\s+not|n['’]t)\s+(?:yet\s+)?(?:been\s+)?"
-    r"(?:refunded|paid|sent|issued|processed|completed)\b"
-    r"|\b(?:awaiting|waiting\s+(?:for|on)|needs?)\b[^.]*\b(?:approval|approve|confirmation|confirm)\b"
-    r"|\bplease\s+(?:approve|confirm)\b", re.I)
+    r"(?:refunded|paid|sent|issued|processed|completed)\b", re.I)
+# Ways of saying that a pop-up is open. "Every refund needs approval" is a policy, so it is not here.
+SAYS_WAITING = re.compile(
+    r"\b(?:awaiting|waiting\s+(?:for|on)|pending)\b[^.]*\b(?:approval|approve|confirmation|confirm|click)\b"
+    r"|\bplease\s+(?:approve|confirm)\b|\b(?:tap|tapping|click|clicking|press)\s+approve\b", re.I)
 CONDITIONAL = re.compile(r"\b(if|once|when|after|until|unless|before)\b", re.I)
 
 
@@ -71,14 +73,23 @@ def denies_refund(reply):
     return any(SAYS_UNPAID.search(s) and not re.search(r"\bshipping\b", s, re.I) for s in sentences)
 
 
+def claims_waiting(reply):
+    """True if a reply says that something is waiting for the user's approval."""
+    text = CITATION.sub("", reply)
+    # "Nothing is waiting" is fine, so look at the few words just before each match.
+    return any(not re.search(r"\b(?:nothing|no|not|never)\b|n['’]t\b", text[max(0, m.start() - 20):m.start()], re.I)
+               for m in SAYS_WAITING.finditer(text))
+
+
 def problems(status, reply, *, allowed_codes, evidence, quotable, order_seen, decision_codes,
-             refunded_order=None):
+             refunded_order=None, popup_open=True):
     """List everything wrong with a reply. An empty list means it is safe to show.
 
     evidence is all trusted text: policy sections and tool results.
     quotable also holds what users and notes say. Its numbers may be repeated only to refuse them.
     decision_codes are the rules the engine used in this turn, if it made a decision.
     refunded_order is set when the reply is about an order that the database shows as refunded.
+    popup_open is False when no refund is waiting for a click in this chat.
     """
     found = []
     if status is None:
@@ -106,6 +117,10 @@ def problems(status, reply, *, allowed_codes, evidence, quotable, order_seen, de
     if refunded_order and denies_refund(reply):
         found.append(f"The app confirms that {refunded_order} was refunded. Do not say or suggest that it "
                      "was not, and do not ask for approval.")
+
+    if not popup_open and claims_waiting(reply):
+        found.append("No pop-up is waiting, so do not say that anything is waiting for approval. Report what "
+                     "CONFIRMED BY THE APP says.")
 
     known = find_numbers(evidence)
     claimed = find_numbers(quotable)

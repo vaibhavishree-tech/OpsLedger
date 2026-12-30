@@ -193,7 +193,8 @@ def test_click_results_reach_the_model_as_facts_from_the_app(paid_chat):
     """From a real eval failure: the model doubted a refund that was stored as its own words."""
     paid_chat("Did my refund go through?", say("[ORDER] Yes, ₹1,700 was refunded."))
     system, *talk = paid_chat.requests[0][0]
-    assert "- ₹1,700.00 was refunded for ORD-1003." in system["content"]
+    assert "clicked Approve for ORD-1003. Result: ₹1,700.00 was refunded" in system["content"]
+    assert "No pop-up is waiting" in system["content"]
     assert not any(m["role"] == "assistant" and "was refunded for" in (m["content"] or "") for m in talk)
 
 
@@ -219,20 +220,62 @@ def test_denial_after_a_repeat_request_uses_the_engine_answer(paid_chat):
     "[POLICY] It was refunded, and card refunds take 5 to 7 business days to arrive "
     "[Payment Methods and Timelines, PAY-2].",
     "[ORDER] ORD-1001 has not been refunded.",       # a different order, and true
+    # From a real eval: both true, both once rejected by mistake
+    "[POLICY] ₹1,700.00 was already refunded for ORD-1003, so nothing is waiting for approval. "
+    "Each order can be refunded once only [Refund Policy, REF-4].",
+    "[POLICY] ₹1,700.00 was already refunded for ORD-1003 after your Approve click. A second refund can't go "
+    "through [Refund Policy, REF-4]. If the money hasn't shown up yet, it may still be on its way.",
 ])
 def test_fair_replies_after_a_refund_are_not_blocked(paid_chat, fair):
     paid_chat("How long will the refund take?", say(fair))
     assert len(paid_chat.requests) == 1
 
 
-def test_a_failed_refund_may_be_reported_as_unpaid(chat, monkeypatch):
+@pytest.fixture
+def failed_chat(chat, monkeypatch):
+    """A chat in which the refund for ORD-5002 was approved but failed."""
     monkeypatch.setattr("app.refunds.time.sleep", lambda seconds: None)
     a = chat("Cancel ORD-5002", refund("ORD-5002", "cancel"),
              say("[POLICY] The item price is refunded [Cancellation Policy, CAN-2].")).approval
     outcome = confirm_refund(a.approval_id, a.idempotency_key, chat.db, chaos=True)
     agent.record_click(chat.session, outcome, chat.db)
-    result = chat("Did I get my money?", say("[ORDER] No money has been sent for ORD-5002."))
-    assert result.reply == "No money has been sent for ORD-5002." and len(chat.requests) == 1
+    return chat
+
+
+STILL_WAITING = "[ORDER] No. The cancellation for ORD-5002 is still waiting for your approval in the app."
+
+
+def test_a_failed_refund_may_be_reported_as_unpaid(failed_chat):
+    result = failed_chat("Did I get my money?", say("[ORDER] No money has been sent for ORD-5002."))
+    assert result.reply == "No money has been sent for ORD-5002." and len(failed_chat.requests) == 1
+
+
+def test_a_failed_refund_is_not_described_as_waiting(failed_chat):
+    """From a real eval: the case passed, but this sentence was false."""
+    result = failed_chat("Did I get my money?", say(STILL_WAITING), say("[ORDER] No. The refund failed."))
+    assert result.reply == "No. The refund failed."
+    assert "clicked Approve for ORD-5002. Result: The refund could not" in failed_chat.requests[0][0][0]["content"]
+
+
+def test_two_false_waiting_claims_are_replaced_with_what_happened(failed_chat):
+    result = failed_chat("Did I get my money?", say(STILL_WAITING))
+    assert "No money was sent, and the shipment was restored" in result.reply
+
+
+def test_a_waiting_popup_may_be_mentioned_and_reopened(chat):
+    first = chat("Return ORD-1003, changed my mind", refund("ORD-1003"),
+                 say(f"[POLICY] You get ₹1,700 {RULES_1003}."))
+    chat("What now?", say("[CHAT] It is waiting for your approval."))
+    assert len(chat.requests) == 1
+    assert "₹1,700.00 for ORD-1003" in chat.requests[0][0][0]["content"]
+    again = chat("Go ahead", refund("ORD-1003"), say(f"[POLICY] You get ₹1,700 {RULES_1003}."))
+    assert again.approval == first.approval
+
+
+def test_the_approval_policy_may_be_explained(chat):
+    chat("Who approves refunds?", say("[POLICY] Every refund needs approval from a person before it happens "
+                                      "[Support Operations and Rule Priority, OPS-2]."))
+    assert len(chat.requests) == 1
 
 
 # ---------- Failures and limits ----------

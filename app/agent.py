@@ -7,10 +7,11 @@ import re
 import time
 import uuid
 
+
 from pydantic import ValidationError
 
 from app import config, llm
-from app.checks import CITATION, denies_refund, problems, split_status, trusted_text
+from app.checks import CITATION, claims_waiting, denies_refund, problems, split_status, trusted_text
 from app.db import connect, escalate, log, now
 from app.knowledge import SECTIONS, citation, escalate_unanswered, policy_search
 from app.models import (Decision, EligibilityInput, OrderLookupInput, RefundInput, RefundOutcome,
@@ -185,11 +186,26 @@ def _save_messages(conn, session_id, messages):
 
 
 def record_click(session_id, outcome: RefundOutcome, path=None):
-    """Add the result of an Approve or Reject click to the chat memory."""
+    """Add the result of an Approve or Reject click to the chat memory.
+
+    The order ID and the click are spelled out. Without them, the model once said that a refund
+    which had been approved and had failed was "still waiting for your approval".
+    """
+    click = "Reject" if outcome.status == "rejected" else "Approve"
     with connect(path) as conn:
         _save_messages(conn, session_id, [{"role": "assistant", "content": f"[ORDER] {outcome.message}",
-                                            "_click": True}])
+                                            "_click": f"The user clicked {click} for {outcome.order_id}. "
+                                                      f"Result: {outcome.message}"}])
         conn.execute("UPDATE sessions SET approval_id = NULL WHERE id = ?", (session_id,))
+
+
+def _waiting_popup(session_id, path):
+    """Describe the refund this chat is waiting on, if there is one."""
+    with connect(path) as conn:
+        row = conn.execute("SELECT a.order_id, a.amount_paise FROM sessions s JOIN approvals a "
+                           "ON a.id = s.approval_id WHERE s.id = ? AND a.status = 'pending'",
+                           (session_id,)).fetchone()
+    return f"{format_rupees(row['amount_paise'])} for {row['order_id']}" if row else None
 
 
 # ---------- Policy evidence ----------
@@ -245,9 +261,9 @@ def run_turn(session_id, text, path=None, models=None) -> TurnResult:
                         for s in search.sections], given_to_model=codes)
     sections = [{"citation": citation(c), **SECTIONS[c]} for c in codes]
     # Click results are facts from the app. Sent as the model's own words, it doubted them.
-    events = [m["content"].removeprefix("[ORDER] ") for m in history if m.get("_click")]
+    events = [m["_click"] for m in history if m.get("_click")]
     talk = [m for m in history if not m.get("_click")]
-    system = system_prompt(sections, search.confidence, events)
+    system = system_prompt(sections, search.confidence, events, _waiting_popup(session_id, path))
 
     status = reply = None
     retried = False
@@ -282,10 +298,9 @@ def run_turn(session_id, text, path=None, models=None) -> TurnResult:
                 status, reply = candidate_status, candidate
                 break
             if retried:
-                paid = _refunded_order(turn, history, candidate)
-                if paid and not turn.eligibility and denies_refund(candidate):   # use the database record
-                    status, reply = "ORDER", f"Our records show that {paid['order_id']} was refunded " \
-                                             f"{format_rupees(paid['amount_paise'])}."
+                record = _app_record(turn, history, candidate)
+                if record and not turn.eligibility:     # the model keeps contradicting what happened
+                    status, reply = "ORDER", record
                     turn.trace.append({"step": "safe_reply", "ms": 0})
                 break
             retried = True
@@ -321,6 +336,21 @@ def _refunded_order(turn, history, reply):
                             "AND status = 'succeeded'", tuple(about)).fetchone()
 
 
+def _app_record(turn, history, reply):
+    """What really happened, if the reply contradicts it."""
+    paid = _refunded_order(turn, history, reply)
+    if paid and denies_refund(reply):
+        return f"Our records show that {paid['order_id']} was refunded {format_rupees(paid['amount_paise'])}."
+    clicks = [m["content"].removeprefix("[ORDER] ") for m in history if m.get("_click")]
+    if clicks and claims_waiting(reply) and not _popup_open(turn):
+        return clicks[-1]
+    return None
+
+
+def _popup_open(turn):
+    return turn.approval is not None or _waiting_popup(turn.session_id, turn.path) is not None
+
+
 def _check(turn, status, reply, codes, history):
     messages = history + turn.new_messages
     tool_texts = [trusted_text(m["content"]) for m in messages if m["role"] == "tool"]
@@ -334,7 +364,8 @@ def _check(turn, status, reply, codes, history):
         quotable="\n".join(m["content"] for m in messages if m["role"] in ("user", "tool")),
         order_seen=bool(tool_texts),
         decision_codes=[r.code for r in turn.eligibility.rules] if turn.eligibility else [],
-        refunded_order=(_refunded_order(turn, history, reply) or {"order_id": None})["order_id"])
+        refunded_order=(_refunded_order(turn, history, reply) or {"order_id": None})["order_id"],
+        popup_open=_popup_open(turn))
 
 
 def _finish(turn, status, reply):

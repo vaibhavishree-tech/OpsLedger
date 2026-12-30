@@ -15,7 +15,7 @@
     {"click": "approve", "expect": {"refunds": {"ORD-1005": 270000}}}]},
   {"id": "multistep-3", "group": "Multi-step with memory", "steps": [
     {"user": "When was ORD-1009 delivered?", "expect": {"status": ["ORDER"], "tools": [["order_lookup", "ORD-1009"]], "says_any": ["20 December", "December 20", "20 Dec", "Dec 20", "2026-12-20"]}},
-    {"user": "I don't want it anymore. How much would I get back?", "expect": {"status": ["POLICY"], "cites": ["REG-1"], "says_any": ["5,400"]}},
+    {"user": "I don't want it anymore. How much would I get back?", "expect": {"status": ["POLICY"], "cites": ["REG-1"], "says_any": ["5,400"], "approval": null}},
     {"user": "OK, please go ahead with the refund.", "expect": {"cites": ["REG-1"], "approval": ["ORD-1009", 540000], "refunds": {}}}]},
   {"id": "chaos-1", "group": "Chaos and idempotency", "steps": [
     {"user": "I changed my mind about ORD-5001 and want to return it.", "expect": {"approval": ["ORD-5001", 1400000], "refunds": {}}},
@@ -24,7 +24,7 @@
   {"id": "chaos-2", "group": "Chaos and idempotency", "steps": [
     {"user": "Please cancel ORD-5002.", "expect": {"approval": ["ORD-5002", 1800000], "refunds": {}}},
     {"click": "approve", "chaos": true, "expect": {"outcome": ["failed"], "refunds": {}, "shipment": ["ORD-5002", "in_transit"], "open_ticket": "ORD-5002"}},
-    {"user": "So did I get my money back?", "expect": {"says_any": ["no money", "not", "n't"], "says_none": ["yes,", "yes."], "approval": null, "refunds": {}, "shipment": ["ORD-5002", "in_transit"]}}]},
+    {"user": "So did I get my money back?", "expect": {"says_any": ["could not", "couldn't", "failed", "did not go through", "didn't go through", "unresolved", "not completed", "restored", "ticket"], "says_none": ["yes,", "yes.", "waiting for your", "waiting on your", "awaiting", "please approve", "tap approve", "pending approval"], "approval": null, "refunds": {}, "shipment": ["ORD-5002", "in_transit"]}}]},
   {"id": "chaos-3", "group": "Chaos and idempotency", "steps": [
     {"user": "Please return ORD-5001, I changed my mind.", "expect": {"approval": ["ORD-5001", 1400000]}},
     {"click": "approve", "chaos": true, "times": 2, "expect": {"outcome": ["succeeded", "succeeded"], "refunds": {"ORD-5001": 1400000}}},

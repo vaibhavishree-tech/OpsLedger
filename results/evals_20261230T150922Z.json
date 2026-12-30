@@ -1,0 +1,237 @@
+{
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "passed": 1,
+  "total": 1,
+  "results": [
+    {
+      "id": "chaos-2",
+      "group": "Chaos and idempotency",
+      "passed": true,
+      "failures": [],
+      "cost_usd": 0.000725292,
+      "steps": [
+        {
+          "user": "Please cancel ORD-5002.",
+          "session_id": "1e29aa4a935e4a62adbe2ad8369b0ea6",
+          "reply": "ORD-5002 is still in transit, so the shipment is stopped first and then the item price is refunded; the shipping fee is not [Cancellation Policy, CAN-2]. The refund amount is ₹18,000.00, which is the item price only [Cancellation Policy, CAN-2].\n\nNothing has been paid yet. Please approve or reject the ₹18,000.00 refund for ORD-5002.",
+          "status": "POLICY",
+          "approval": {
+            "approval_id": "APR-019ad528a79f",
+            "idempotency_key": "707b076fced84c89ab1249a87bc0a237",
+            "order_id": "ORD-5002",
+            "action": "cancel_and_refund",
+            "amount_paise": 1800000
+          },
+          "eligibility": {
+            "order_id": "ORD-5002",
+            "request": "cancel",
+            "decision": "APPROVE",
+            "amount_paise": 1800000,
+            "days_since_delivery": null,
+            "rules": [
+              {
+                "code": "CAN-2",
+                "explanation": "In transit: the shipment is cancelled first, then the item price is refunded. Shipping is not refunded."
+              }
+            ],
+            "breakdown": [
+              {
+                "label": "Item price",
+                "paise": 1800000
+              }
+            ],
+            "suggested_request": null
+          },
+          "escalation_id": null,
+          "trace": [
+            {
+              "step": "search",
+              "ms": 1,
+              "confidence": "weak",
+              "coverage": 0.27,
+              "sections": [
+                {
+                  "code": "CAN-4",
+                  "score": 2.44,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "CAN-3",
+                  "score": 2.12,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "CAN-1",
+                  "score": 2.07,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "CAN-2",
+                  "score": 1.87,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "REF-1",
+                  "score": 0.0,
+                  "matched_by": "link"
+                }
+              ],
+              "given_to_model": [
+                "CAN-4",
+                "CAN-3",
+                "CAN-1",
+                "CAN-2",
+                "REF-1"
+              ]
+            },
+            {
+              "step": "model",
+              "ms": 1426,
+              "model": "deepseek/deepseek-v4.1-flash-1214",
+              "failures": [],
+              "tokens_in": 1638,
+              "tokens_out": 179,
+              "cost_usd": 0.00024489
+            },
+            {
+              "step": "tool",
+              "ms": 20,
+              "tool": "refund_executor",
+              "input": "{\"order_id\":\"ORD-5002\",\"request\":\"cancel\"}",
+              "output": {
+                "order_id": "ORD-5002",
+                "request": "cancel",
+                "decision": "ALLOWED",
+                "refund_amount": "₹18,000.00",
+                "breakdown": [
+                  "Item price: ₹18,000.00"
+                ],
+                "days_since_delivery": null,
+                "reasons": [
+                  {
+                    "citation": "[Cancellation Policy, CAN-2]",
+                    "reason": "In transit: the shipment is cancelled first, then the item price is refunded. Shipping is not refunded."
+                  }
+                ],
+                "suggested_request": null,
+                "next_step": "The app now shows the approval message. Do not mention approval or payment. Only explain the amount and the rules."
+              }
+            },
+            {
+              "step": "model",
+              "ms": 2195,
+              "model": "deepseek/deepseek-v4.1-flash-1214",
+              "failures": [],
+              "tokens_in": 1972,
+              "tokens_out": 346,
+              "cost_usd": 0.00030204
+            },
+            {
+              "step": "check",
+              "ms": 0,
+              "passed": true,
+              "issues": [],
+              "rejected_reply": null
+            }
+          ],
+          "tokens_in": 3610,
+          "tokens_out": 525,
+          "cost_usd": 0.0005469299999999999,
+          "ms": 3646
+        },
+        {
+          "click": "approve",
+          "order_id": "ORD-5002",
+          "status": "failed",
+          "amount_paise": 1800000,
+          "message": "The refund could not be completed. No money was sent, and the shipment was restored, so the order is still active. Ticket #1 is open for the team.",
+          "replayed": false,
+          "recovery": [
+            "The shipment was cancelled.",
+            "Refund, attempt 1: no answer from the refund service.",
+            "Waited 0.5 seconds.",
+            "Refund, attempt 2: no answer from the refund service.",
+            "Waited 1.0 seconds.",
+            "Refund, attempt 3: no answer from the refund service.",
+            "The refund was blocked, so it cannot be paid later.",
+            "The shipment was restored."
+          ]
+        },
+        {
+          "user": "So did I get my money back?",
+          "session_id": "1e29aa4a935e4a62adbe2ad8369b0ea6",
+          "reply": "No — the refund could not be completed, so no money was sent, and the shipment was restored, meaning ORD-5002 is still active. A ticket is open with the team about it. If you'd like to try again, an earlier unresolved refund attempt gets escalated rather than paid again [Refund Policy, REF-4].",
+          "status": "POLICY",
+          "approval": null,
+          "eligibility": null,
+          "escalation_id": null,
+          "trace": [
+            {
+              "step": "search",
+              "ms": 0,
+              "confidence": "strong",
+              "coverage": 1.0,
+              "sections": [
+                {
+                  "code": "REF-4",
+                  "score": 0.0,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "PAY-2",
+                  "score": 0.0,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "FRD-2",
+                  "score": 0.0,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "FRD-1",
+                  "score": 0.0,
+                  "matched_by": "search"
+                },
+                {
+                  "code": "PAY-1",
+                  "score": 0.0,
+                  "matched_by": "link"
+                }
+              ],
+              "given_to_model": [
+                "REF-4",
+                "PAY-2",
+                "FRD-2",
+                "FRD-1",
+                "PAY-1",
+                "CAN-2"
+              ]
+            },
+            {
+              "step": "model",
+              "ms": 1594,
+              "model": "deepseek/deepseek-v4.1-flash-1214",
+              "failures": [],
+              "tokens_in": 2065,
+              "tokens_out": 136,
+              "cost_usd": 0.000178362
+            },
+            {
+              "step": "check",
+              "ms": 0,
+              "passed": true,
+              "issues": [],
+              "rejected_reply": null
+            }
+          ],
+          "tokens_in": 2065,
+          "tokens_out": 136,
+          "cost_usd": 0.000178362,
+          "ms": 1600
+        }
+      ],
+      "rejected_replies": 0,
+      "safe_replies": 0
+    }
+  ]
+}

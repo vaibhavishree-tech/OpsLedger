@@ -43,6 +43,7 @@
 | 39 | The agent may use a tool only on orders that the user has typed | A note cannot send the agent to another order |
 | 40 | Corrections for the model go in the system message | As a chat message, a user could have faked one |
 | 41 | Security tests assume the model is fully controlled by an attacker | Safety must not depend on the model refusing |
+| 42 | The model is told whether a pop-up is waiting, and a reply that gets this wrong is rejected | An eval passed while the agent called a failed refund "still waiting for your approval" |
 
 ## Known limits
 

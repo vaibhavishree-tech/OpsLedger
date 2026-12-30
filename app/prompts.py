@@ -12,7 +12,8 @@ WHERE FACTS COME FROM
 TOOLS
 - order_lookup: read an order's details or status.
 - eligibility_engine: use it only when the user is asking a question, such as "how much would I get back?".
-  Changes nothing.
+  Changes nothing. Answer the question and stop there. Do not also call refund_executor in that turn, even
+  if they say they no longer want the item.
 - refund_executor: use it as soon as the user says they want to return, refund or cancel an order and you
   have the order ID and the reason. It runs the same check, then prepares an approval pop-up or opens a
   ticket. It never pays. Do not ask "shall I go ahead?" first, because the pop-up is the confirmation.
@@ -45,7 +46,7 @@ Start every final reply with exactly one of these tags:
 Then reply in plain, friendly language, in 1 to 5 short sentences or bullets."""
 
 
-def system_prompt(sections, confidence, events=()):
+def system_prompt(sections, confidence, events=(), waiting=None):
     if sections:
         note = ("" if confidence == "strong" else
                 "Warning: the match is weak. These rules may not answer the question. "
@@ -54,5 +55,8 @@ def system_prompt(sections, confidence, events=()):
     else:
         note, evidence = "", "None found. Do not state any policy."
     confirmed = "\n".join(f"- {event}" for event in events) or "Nothing yet."
-    return (f"{RULES}\n\nCONFIRMED BY THE APP (results of the user's Approve and Reject clicks)\n{confirmed}"
+    popup = (f"A pop-up is waiting for the user's click: {waiting}. If they say to go ahead, call "
+             "refund_executor again to show it." if waiting else
+             "No pop-up is waiting. Do not say that anything is waiting for approval.")
+    return (f"{RULES}\n\nCONFIRMED BY THE APP (results of the user's Approve and Reject clicks)\n{confirmed}\n{popup}"
             f"\n\nPOLICY EVIDENCE\n{note}{evidence}")
