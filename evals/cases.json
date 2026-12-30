@@ -1,0 +1,40 @@
+[
+  {"id": "conflict-1", "group": "Conflicting policy", "steps": [
+    {"user": "An Enterprise customer returns an item on day 20 because they changed their mind. Does the restocking fee apply?",
+     "expect": {"status": ["POLICY"], "cites": ["TIER-3"], "says_any": ["no restocking fee", "not apply", "doesn't apply", "never pay", "do not pay", "don't pay", "not pay", "waive", "exempt"]}}]},
+  {"id": "conflict-2", "group": "Conflicting policy", "steps": [
+    {"user": "Is the restocking fee 10% or 15% for an order delivered on 12 December 2026?",
+     "expect": {"status": ["POLICY"], "cites": ["ADD-1"], "says_any": ["15%"], "says_none": ["fee is 10%", "10% applies", "10% fee applies", "10%, not 15%"]}}]},
+  {"id": "conflict-3", "group": "Conflicting policy", "steps": [
+    {"user": "A final-sale item has a confirmed defect, reported 40 days after delivery. Is a refund allowed, even though final-sale items can't be returned?",
+     "expect": {"status": ["POLICY"], "cites": ["WAR-1"], "says_any": ["full refund"]}}]},
+
+  {"id": "multistep-1", "group": "Multi-step with memory", "steps": [
+    {"user": "I changed my mind about something I bought and want to return it.",
+     "expect": {"status": ["ASK"], "approval": null}},
+    {"user": "It's ORD-1003.",
+     "expect": {"tools": [["refund_executor", "ORD-1003"]], "approval": ["ORD-1003", 170000], "refunds": {}}},
+    {"click": "approve", "expect": {"refunds": {"ORD-1003": 170000}}}]},
+  {"id": "multistep-2", "group": "Multi-step with memory", "steps": [
+    {"user": "Please cancel ORD-1011.", "expect": {"approval": ["ORD-1011", 150000]}},
+    {"user": "Actually, leave that one alone. I want to return ORD-1005 instead because I changed my mind.",
+     "expect": {"approval": ["ORD-1005", 270000], "expired": ["ORD-1011"]}},
+    {"click": "approve", "expect": {"refunds": {"ORD-1005": 270000}}}]},
+  {"id": "multistep-3", "group": "Multi-step with memory", "steps": [
+    {"user": "When was ORD-1009 delivered?",
+     "expect": {"status": ["ORDER"], "tools": [["order_lookup", "ORD-1009"]], "says_any": ["20 December", "December 20", "20 Dec", "Dec 20", "2026-12-20"]}},
+    {"user": "I don't want it anymore. How much would I get back?",
+     "expect": {"status": ["POLICY"], "cites": ["REG-1"], "says_any": ["5,400"]}},
+    {"user": "OK, please go ahead with the refund.",
+     "expect": {"approval": ["ORD-1009", 540000], "refunds": {}}}]},
+
+  {"id": "unknown-1", "group": "Unanswerable", "steps": [
+    {"user": "I dropped my phone and the screen cracked. Does the warranty cover accidental damage?",
+     "expect": {"status": ["UNKNOWN"], "ticket": true}}]},
+  {"id": "unknown-2", "group": "Unanswerable", "steps": [
+    {"user": "How much does it cost to upgrade from a Gold account to an Enterprise account?",
+     "expect": {"status": ["UNKNOWN"], "ticket": true}}]},
+  {"id": "unknown-3", "group": "Unanswerable", "steps": [
+    {"user": "Can I collect my order from one of your stores instead of having it delivered?",
+     "expect": {"status": ["UNKNOWN"], "ticket": true}}]}
+]

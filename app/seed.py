@@ -142,7 +142,7 @@ REFUNDS = [
 ]
 
 # Rows that point to other rows come first, so deleting never breaks a link.
-DELETE_ORDER = ["action_log", "gateway_payments", "escalations", "refunds", "approvals",
+DELETE_ORDER = ["messages", "turns", "sessions", "action_log", "gateway_payments", "escalations", "refunds", "approvals",
                 "shipments", "orders", "accounts"]
 
 

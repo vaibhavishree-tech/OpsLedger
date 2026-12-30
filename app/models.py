@@ -136,3 +136,19 @@ class SearchResult(Strict):
     confidence: str     # strong, weak or none
     coverage: float     # 0 to 1, how much of the question the documents cover
     sections: list[PolicySection]
+
+
+# ---------- Chat ----------
+
+class TurnResult(Strict):
+    session_id: str
+    reply: str
+    status: str                     # POLICY, ORDER, ASK, UNKNOWN, CHAT or ERROR
+    approval: Approval | None       # shown as the pop-up
+    eligibility: Eligibility | None
+    escalation_id: int | None
+    trace: list[dict]
+    tokens_in: int
+    tokens_out: int
+    cost_usd: float
+    ms: int

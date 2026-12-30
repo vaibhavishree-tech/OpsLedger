@@ -79,6 +79,33 @@ CREATE TABLE IF NOT EXISTS escalations (
     created_at  TEXT NOT NULL
 ) STRICT;
 
+-- One row per chat. approval_id is the refund this chat is waiting on.
+CREATE TABLE IF NOT EXISTS sessions (
+    id           TEXT PRIMARY KEY,
+    approval_id  TEXT REFERENCES approvals(id),
+    created_at   TEXT NOT NULL
+) STRICT;
+
+-- The chat memory: every message the model needs to see again.
+CREATE TABLE IF NOT EXISTS messages (
+    id            INTEGER PRIMARY KEY,
+    session_id    TEXT NOT NULL REFERENCES sessions(id),
+    message_json  TEXT NOT NULL
+) STRICT;
+
+-- One row per user message, with what the agent did, how long it took and its cost.
+CREATE TABLE IF NOT EXISTS turns (
+    id          INTEGER PRIMARY KEY,
+    session_id  TEXT NOT NULL REFERENCES sessions(id),
+    status      TEXT NOT NULL,
+    trace_json  TEXT NOT NULL,
+    tokens_in   INTEGER NOT NULL,
+    tokens_out  INTEGER NOT NULL,
+    cost_usd    REAL NOT NULL,
+    ms          INTEGER NOT NULL,
+    created_at  TEXT NOT NULL
+) STRICT;
+
 -- Stands in for the payment provider's own records, outside our system.
 CREATE TABLE IF NOT EXISTS gateway_payments (
     idempotency_key  TEXT PRIMARY KEY,

@@ -23,10 +23,16 @@
 | 19 | Rules link to the rules that change them, and search returns both | The old 10% fee never appears without the addendum that replaces it |
 | 20 | Search reports strong, weak or no coverage instead of a hard cutoff | A strict cutoff refused fair questions that mention products, such as "my blender is broken" |
 | 21 | Policy search is a step the backend runs, not a fourth tool | Keeps exactly the 3 tools in the brief |
+| 22 | Every reply is checked in code before the user sees it | The model can be wrong, so invalid citations, invented numbers and false "refunded" claims are blocked |
+| 23 | A failed check gets one retry, then a safe reply built from policy text or the engine's result | The user never sees an unchecked answer |
+| 24 | One waiting refund per chat | When the user switches to another order, the old pop-up stops working |
+| 25 | At most 6 model calls per message | A confused model cannot loop forever or run up cost |
+| 26 | Evals use only the primary model, with no fallback | A silent switch would make the scores meaningless |
 
 ## Known limits
 
 - The demo has no login, so any visitor can view the fictional orders.
 - A restart resets the demo data. A real system would use a persistent database.
 - Keyword search can miss unusual wording that shares no words with the policies.
+- The reply checks cover citations, amounts, percentages, day counts and claims of completed actions. They cannot judge every sentence.
 - OpenRouter is a single point of failure for chat.

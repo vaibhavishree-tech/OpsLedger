@@ -102,9 +102,7 @@ def refund_executor(data: RefundInput, path=None) -> RefundProposal:
                 return RefundProposal(eligibility=result, approval=to_approval(waiting),
                                       escalation_id=None)
             # The user changed the request, so the old pop-up must stop working.
-            conn.execute("UPDATE approvals SET status = 'expired', decided_at = ? WHERE id = ?",
-                         (now(), waiting["id"]))
-            log(conn, data.order_id, "approval_expired", approval_id=waiting["id"])
+            expire_approval(conn, waiting["id"])
 
         if result.decision == Decision.ESCALATE:
             summary = f"{data.request}: " + " ".join(r.explanation for r in result.rules)
@@ -125,6 +123,16 @@ def refund_executor(data: RefundInput, path=None) -> RefundProposal:
             amount_paise=result.amount_paise)
         row = conn.execute("SELECT * FROM approvals WHERE id = ?", (approval_id,)).fetchone()
         return RefundProposal(eligibility=result, approval=to_approval(row), escalation_id=None)
+
+
+def expire_approval(conn, approval_id):
+    """Switch off a waiting pop-up. A decided one is left alone."""
+    row = conn.execute("SELECT order_id FROM approvals WHERE id = ? AND status = 'pending'",
+                       (approval_id,)).fetchone()
+    if row:
+        conn.execute("UPDATE approvals SET status = 'expired', decided_at = ? WHERE id = ?",
+                     (now(), approval_id))
+        log(conn, row["order_id"], "approval_expired", approval_id=approval_id)
 
 
 def to_approval(row) -> Approval:

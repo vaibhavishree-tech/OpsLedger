@@ -2,7 +2,7 @@
 
 A support agent that answers from policy, proposes refunds, and never refunds the same order twice.
 
-Status: Phase 3 (policy documents, search and citations) complete. The agent and web app are not built yet.
+Status: Phase 4 (the agent, with memory, tools and reply checks) complete. The web app is not built yet.
 
 - Policy rules: [docs/POLICY_SPEC.md](docs/POLICY_SPEC.md)
 - Seed orders and expected results: [docs/SEED_ORDERS.md](docs/SEED_ORDERS.md)
@@ -18,6 +18,13 @@ python -m pytest
 python -m scripts.try_refund ORD-1003 change_of_mind --confirm
 python -m scripts.ask_policy "Is the restocking fee 10% or 15%?"
 python -m scripts.check_search
+```
+
+These two use a real model, so first copy `.env.example` to `.env` and add your OpenRouter key:
+
+```
+python -m scripts.chat --trace
+python -m evals.run
 ```
 
 ## Policy search results
