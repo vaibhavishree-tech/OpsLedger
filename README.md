@@ -130,7 +130,62 @@ After that fix the held-out set was no longer unseen, so the first run is the fa
 
 ## Post-mortem
 
-TODO-POST-MORTEM
+Both failures happened with the real model and were caught by the evals. No money was paid wrongly in either one.
+
+### 1. The refund amount was right, but the proof was missing
+
+**What happened.** In the case `multistep-3`, an EU customer asks how much they would get back for ORD-1009, 11 days
+after delivery. The agent said ₹5,400, which was correct: ₹5,000 for the item and ₹400 for shipping. But it left out
+one of the two rules behind that amount.
+
+| Rule | What it says | What it explains | Cited? |
+|---|---|---|---|
+| REF-1 | An item can be returned within 30 days | Why the return is allowed | Yes |
+| REG-1 | An EU return within 14 days also gets the shipping fee back | Why the ₹400 is included | **No** |
+
+This matters because shipping is normally not refunded when a customer changes their mind (REF-5). Anyone who opened
+REF-1 to check the answer would find nothing about the extra ₹400.
+
+**Why it happened.** The rules engine gave the agent both rules, but the agent used only one. My check did not notice,
+because it only asked, "Is this a real rule?" REF-1 is a real rule, so the reply passed.
+
+**What I changed.**
+- `app/checks.py`: a reply is now blocked if any rule behind the decision is not cited. The agent is told what is
+  missing and gets one more try. If that fails too, the app builds a safe reply from the engine's result.
+- `app/prompts.py`: the agent is told to cite every rule, next to the part it explains.
+- `evals/cases.json`: the next step of this case must now cite REG-1 too.
+
+**Result.** The score went from 8/9 (`evals_20261230T122137Z.json`) to 9/9 (`evals_20261230T123453Z.json`). In the 8/9
+run, this was the only case that failed. It had passed in an earlier run, so the mistake came and went. One passing
+run was not enough to trust it, and that is why the fix is in code and not only in the prompt.
+
+One limit remains. The check makes sure every rule is cited, but not that each one sits next to the right sentence.
+
+### 2. The agent said a paid refund had not been paid
+
+**What happened.** In the case `chaos-1`, the refund service fails twice with a 503 error and works on the third try.
+The ₹14,000 for ORD-5001 was paid correctly, and only once. Then the customer asked, "Did my refund go through?" The
+agent said that no refund had been paid. The money was safe, but the customer got a false answer.
+
+**Why it happened.** After the customer clicked Approve, the app saved "₹14,000.00 was refunded" in the chat as if the
+agent had said it. Just before that, the agent had said that nothing was paid yet. The likely cause is that the agent
+saw two messages of its own that disagreed, and trusted the wrong one. My checks blocked false claims that a refund
+*had* happened, but not false claims that it *had not*.
+
+**What I changed.**
+- `app/agent.py`: the result of a click is now given to the agent as a fact confirmed by the app, not as its own words.
+- `app/checks.py`: a reply that denies a refund is blocked if the database shows it was paid.
+- `evals/cases.json`: the chaos cases now fail if the agent says a paid refund was not paid.
+
+**Result.** The score went from 11/12 (`evals_20261230T142149Z.json`) to 12/12 (`evals_20261230T144238Z.json`).
+
+**My first fix was not complete.** It covered refunds that worked, but not refunds that failed. In a later run, `chaos-2`
+passed even though the agent said a failed refund was "still waiting for your approval". Reading the saved replies
+showed the problem, not the score. The agent is now told whether an approval is really waiting, a false claim about it
+is blocked, and the eval checks for it. The final version then passed 15/15 in three runs in a row.
+
+**What I learned.** A passing eval only proves what it checks. My evals checked the payment, but not always whether the
+agent told the truth about it. Now they check both, and I read the replies as well as the score.
 
 ## Run it yourself
 
