@@ -28,6 +28,9 @@
 | 24 | One waiting refund per chat | When the user switches to another order, the old pop-up stops working |
 | 25 | At most 6 model calls per message | A confused model cannot loop forever or run up cost |
 | 26 | Evals use only the primary model, with no fallback | A silent switch would make the scores meaningless |
+| 27 | All visitors share one database, with a reset button | A refund made in one browser is also blocked in another, which is the main promise of the app |
+| 28 | The page adds all text as plain text, and the browser may run only our own files | A note on an order can never become code on the page |
+| 29 | Messages are limited per visitor and per day | The public page spends real model credit |
 
 ## Known limits
 
@@ -35,4 +38,5 @@
 - A restart resets the demo data. A real system would use a persistent database.
 - Keyword search can miss unusual wording that shares no words with the policies.
 - The reply checks cover citations, amounts, percentages, day counts and claims of completed actions. They cannot judge every sentence.
+- Message limits are kept in memory, so the app must run as one process.
 - OpenRouter is a single point of failure for chat.

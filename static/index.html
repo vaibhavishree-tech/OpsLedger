@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpsLedger</title>
+  <meta name="description" content="A support agent that refunds once, never twice.">
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>OpsLedger</h1>
+      <p>A support agent that refunds once, never twice.</p>
+    </div>
+    <div class="top-tools">
+      <span id="today"></span>
+      <button id="new-chat" type="button">New chat</button>
+      <button id="reset" type="button">Reset demo data</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="chat" aria-label="Chat">
+      <div class="presets" id="presets" aria-label="Try a scenario"></div>
+      <div class="messages" id="messages" role="log" aria-live="polite"></div>
+      <div class="waiting" id="waiting" hidden>
+        <span id="waiting-text"></span>
+        <button id="review" type="button" class="primary">Review</button>
+      </div>
+      <form id="form">
+        <label for="input" class="hidden">Your message</label>
+        <textarea id="input" rows="2" maxlength="2000" required
+                  placeholder="Ask about a policy, or give an order ID such as ORD-1003"></textarea>
+        <button id="send" type="submit" class="primary">Send</button>
+      </form>
+    </section>
+
+    <section class="books" aria-label="Orders and refunds">
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" data-tab="orders" aria-selected="true">Orders</button>
+        <button type="button" role="tab" data-tab="refunds" aria-selected="false">Refunds</button>
+        <button type="button" role="tab" data-tab="tickets" aria-selected="false">Tickets</button>
+      </div>
+      <div class="sheet" id="sheet" tabindex="0"></div>
+    </section>
+  </main>
+
+  <dialog id="approval" aria-labelledby="approval-title">
+    <h2 id="approval-title"></h2>
+    <div id="approval-body"></div>
+    <p class="hint">Nothing changes until you approve.</p>
+    <div class="actions">
+      <button type="button" id="reject">Reject</button>
+      <button type="button" id="approve" class="primary"></button>
+    </div>
+  </dialog>
+
+  <dialog id="confirm-reset" aria-labelledby="reset-title">
+    <h2 id="reset-title">Reset demo data?</h2>
+    <p>This restores the original orders and clears new refunds, tickets and chats for everyone using this demo.</p>
+    <div class="actions">
+      <button type="button" id="reset-cancel">Keep data</button>
+      <button type="button" id="reset-confirm" class="primary">Reset demo data</button>
+    </div>
+  </dialog>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

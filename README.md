@@ -2,7 +2,7 @@
 
 A support agent that answers from policy, proposes refunds, and never refunds the same order twice.
 
-Status: Phase 4 (the agent, with memory, tools and reply checks) complete. The web app is not built yet.
+Status: Phase 5 (web app) complete. Chaos Mode is not built yet.
 
 - Policy rules: [docs/POLICY_SPEC.md](docs/POLICY_SPEC.md)
 - Seed orders and expected results: [docs/SEED_ORDERS.md](docs/SEED_ORDERS.md)
@@ -23,6 +23,7 @@ python -m scripts.check_search
 These two use a real model, so first copy `.env.example` to `.env` and add your OpenRouter key:
 
 ```
+python -m uvicorn app.main:app --reload      # open http://127.0.0.1:8000
 python -m scripts.chat --trace
 python -m evals.run
 ```
