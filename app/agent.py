@@ -30,7 +30,7 @@ TOOLS = {
     "eligibility_engine": (EligibilityInput, "Check whether a request is allowed and the exact "
                                              "refund amount. Changes nothing."),
     "refund_executor": (RefundInput, "Prepare a refund or cancellation for human approval. "
-                                     "Use only when the user asks to go ahead."),
+                                     "Use when the user wants to return, refund or cancel."),
 }
 
 
