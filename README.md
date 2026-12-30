@@ -128,6 +128,15 @@ Measured on 32 questions in `evals/search_cases.json`, with no LLM involved.
 
 After that fix the held-out set was no longer unseen, so the first run is the fairer number.
 
+## Stretch items
+
+| Item | Where to find it |
+|---|---|
+| Ablation study: two models, same 15 cases, three runs each | [Eval results](#eval-results) |
+| p50 and p95 latency, tokens and cost per ticket | [Speed and cost](#speed-and-cost) |
+| Execution trace view | "What the system did" under any reply in the live app |
+| Grounding check (partial): blocks invented citations and unsupported numbers, but cannot judge every claim | `app/checks.py` |
+
 ## Post-mortem
 
 Both failures happened with the real model and were caught by the evals. No money was paid wrongly in either one.
