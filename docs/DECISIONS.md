@@ -19,9 +19,14 @@
 | 15 | The engine accepts only an order ID and a request type | A user cannot pass in a false tier, date or amount |
 | 16 | The refund is reserved in the database before the payment call | If the app stops midway, a second payment is still blocked |
 | 17 | Payment and carrier services are simulated | The brief needs failures we can trigger on demand |
+| 18 | Keyword search with SQLite FTS5, not vectors | The brief accepts one method, and it needs no extra service or model |
+| 19 | Rules link to the rules that change them, and search returns both | The old 10% fee never appears without the addendum that replaces it |
+| 20 | Search reports strong, weak or no coverage instead of a hard cutoff | A strict cutoff refused fair questions that mention products, such as "my blender is broken" |
+| 21 | Policy search is a step the backend runs, not a fourth tool | Keeps exactly the 3 tools in the brief |
 
 ## Known limits
 
 - The demo has no login, so any visitor can view the fictional orders.
 - A restart resets the demo data. A real system would use a persistent database.
+- Keyword search can miss unusual wording that shares no words with the policies.
 - OpenRouter is a single point of failure for chat.

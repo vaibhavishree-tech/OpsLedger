@@ -116,3 +116,23 @@ class RefundOutcome(Strict):
     amount_paise: int
     message: str
     replayed: bool      # True when a repeated click changed nothing
+
+
+# ---------- Policy search ----------
+
+class PolicySection(Strict):
+    code: str
+    citation: str
+    document: str
+    effective: str
+    heading: str
+    text: str
+    score: float
+    matched_by: str     # "search", or "link" when another rule points to it
+
+
+class SearchResult(Strict):
+    question: str
+    confidence: str     # strong, weak or none
+    coverage: float     # 0 to 1, how much of the question the documents cover
+    sections: list[PolicySection]

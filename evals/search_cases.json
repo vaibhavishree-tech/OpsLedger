@@ -1,0 +1,38 @@
+{
+  "tune": [
+    {"q": "What is the restocking fee?", "expect": ["REF-2", "ADD-1"]},
+    {"q": "How many days do Gold customers have to return something?", "expect": ["TIER-2"]},
+    {"q": "Do Enterprise customers pay a restocking fee after 14 days?", "expect": ["TIER-3", "REF-2"]},
+    {"q": "Can I send back a clearance item because I don't like it?", "expect": ["REF-3"]},
+    {"q": "My blender is broken after two months, can I get my money back?", "expect": ["WAR-1"]},
+    {"q": "How long until the refund reaches my card?", "expect": ["PAY-2"]},
+    {"q": "The parcel is already on its way. Can I still cancel?", "expect": ["CAN-2"]},
+    {"q": "When does a delayed package count as lost?", "expect": ["SHP-2"]},
+    {"q": "Which refunds need manual review?", "expect": ["FRD-1", "FRD-2", "FRD-3"]},
+    {"q": "Is the delivery charge refunded for EU returns?", "expect": ["REG-1"]},
+    {"q": "Do you offer gift wrapping?", "expect": []},
+    {"q": "Can I pay in monthly instalments?", "expect": []},
+    {"q": "What are your store opening hours in Mumbai?", "expect": []},
+    {"q": "Do you match competitor prices?", "expect": []},
+    {"q": "How do I reset my password?", "expect": []},
+    {"q": "Does the warranty cover accidental water damage?", "expect": []}
+  ],
+  "held_out": [
+    {"q": "Is the restocking fee 10% or 15%?", "expect": ["REF-2", "ADD-1"]},
+    {"q": "What return window does an Enterprise account get?", "expect": ["TIER-3"]},
+    {"q": "Can a final-sale product be refunded if it turns out faulty?", "expect": ["WAR-1", "REF-3"]},
+    {"q": "I want the refund sent to a different bank account", "expect": ["PAY-1"]},
+    {"q": "Tracking says delivered but I never got it", "expect": ["SHP-4"]},
+    {"q": "How fast is express shipping?", "expect": ["SHP-1"]},
+    {"q": "Will I get the shipping fee back if I cancel before dispatch?", "expect": ["CAN-1"]},
+    {"q": "Can the same order be refunded twice?", "expect": ["REF-4"]},
+    {"q": "What happens with a defect found after 200 days?", "expect": ["WAR-2"]},
+    {"q": "Which rule wins when two policies conflict?", "expect": ["OPS-1"]},
+    {"q": "Do you ship to Australia?", "expect": []},
+    {"q": "Is there a student discount?", "expect": []},
+    {"q": "How many loyalty points do I earn per order?", "expect": []},
+    {"q": "Can I change the colour of my item after ordering?", "expect": []},
+    {"q": "Who is the CEO of the company?", "expect": []},
+    {"q": "Can I get an invoice with my GST number?", "expect": []}
+  ]
+}
