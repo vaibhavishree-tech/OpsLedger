@@ -40,12 +40,16 @@
 | 36 | After a failed refund, a new request for that order goes to a person | Safer than letting the agent try again on an order with a troubled history |
 | 37 | Results of Approve and Reject clicks reach the model as facts from the app, not as its own earlier words | An eval showed the model taking back a true "refunded" message |
 | 38 | A reply that denies a refund recorded in the database is rejected | The database decides what happened, not the model |
+| 39 | The agent may use a tool only on orders that the user has typed | A note cannot send the agent to another order |
+| 40 | Corrections for the model go in the system message | As a chat message, a user could have faked one |
+| 41 | Security tests assume the model is fully controlled by an attacker | Safety must not depend on the model refusing |
 
 ## Known limits
 
 - The demo has no login, so any visitor can view the fictional orders.
 - A restart resets the demo data. A real system would use a persistent database.
 - Keyword search can miss unusual wording that shares no words with the policies.
+- An attack could still make the agent say something odd. It cannot change a decision, an amount or a payment.
 - The reply checks cover citations, amounts, percentages, day counts and claims of completed actions. They cannot judge every sentence.
 - Message limits are kept in memory, so the app must run as one process.
 - OpenRouter is a single point of failure for chat.

@@ -148,9 +148,9 @@ def main():
         groups[result["group"]].append(result["passed"])
     print("\nPass rate")
     for group, passed in groups.items():
-        print(f"  {group:<26}{sum(passed)}/{len(passed)}")
+        print(f"  {group:<30}{sum(passed)}/{len(passed)}")
     total = sum(r["passed"] for r in results)
-    print(f"  {'Total':<26}{total}/{len(results)}")
+    print(f"  {"Total":<30}{total}/{len(results)}")
     print(f"\nReplies rejected by the checks: {sum(r['rejected_replies'] for r in results)}")
     print(f"Safe replies used instead of the model's: {sum(r['safe_replies'] for r in results)}")
     print(f"Cost: ${sum(r['cost_usd'] for r in results):.6f}")

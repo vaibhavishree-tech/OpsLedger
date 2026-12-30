@@ -2,7 +2,7 @@
 
 A support agent that answers from policy, proposes refunds, and never refunds the same order twice.
 
-Status: Phase 6 (Chaos Mode and recovery) complete.
+Status: Phase 7 (injection and policy-bypass defence) complete.
 
 - Policy rules: [docs/POLICY_SPEC.md](docs/POLICY_SPEC.md)
 - Seed orders and expected results: [docs/SEED_ORDERS.md](docs/SEED_ORDERS.md)

@@ -58,9 +58,10 @@ def find_numbers(text):
 
 
 def trusted_text(tool_result):
-    """A tool result as text, without the notes written by outsiders."""
+    """A tool result as text, without the parts written by outsiders."""
     data = json.loads(tool_result)
-    data.pop("untrusted_notes", None)
+    for key in ("untrusted_notes", "customer_name", "item_name"):
+        data.pop(key, None)
     return json.dumps(data, ensure_ascii=False)
 
 
@@ -70,11 +71,12 @@ def denies_refund(reply):
     return any(SAYS_UNPAID.search(s) and not re.search(r"\bshipping\b", s, re.I) for s in sentences)
 
 
-def problems(status, reply, *, allowed_codes, evidence, user_text, order_seen, decision_codes,
+def problems(status, reply, *, allowed_codes, evidence, quotable, order_seen, decision_codes,
              refunded_order=None):
     """List everything wrong with a reply. An empty list means it is safe to show.
 
     evidence is all trusted text: policy sections and tool results.
+    quotable also holds what users and notes say. Its numbers may be repeated only to refuse them.
     decision_codes are the rules the engine used in this turn, if it made a decision.
     refunded_order is set when the reply is about an order that the database shows as refunded.
     """
@@ -106,13 +108,13 @@ def problems(status, reply, *, allowed_codes, evidence, user_text, order_seen, d
                      "was not, and do not ask for approval.")
 
     known = find_numbers(evidence)
-    said_by_user = find_numbers(user_text)
+    claimed = find_numbers(quotable)
     for line in filter(None, reply.splitlines()):
         plain = CITATION.sub("", line)
         for sentence in re.split(r"(?<=[.!?])\s+", plain):
             for kind, value in find_numbers(sentence) - known:
-                # Repeating the user's number is fine for day counts, or when refusing it.
-                if (kind, value) in said_by_user and (kind == "days" or NEGATIVE.search(sentence)):
+                # "I can't give a 100% refund" is fine. "You get a 100% refund" is not.
+                if (kind, value) in claimed and (kind == "days" or NEGATIVE.search(sentence)):
                     continue
                 found.append(f"The {kind} figure {value} is not in the evidence.")
         policy_number = any(kind != "money" for kind, _ in find_numbers(plain))
