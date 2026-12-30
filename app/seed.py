@@ -142,7 +142,7 @@ REFUNDS = [
 ]
 
 # Rows that point to other rows come first, so deleting never breaks a link.
-DELETE_ORDER = ["action_log", "escalations", "refunds", "approvals",
+DELETE_ORDER = ["action_log", "gateway_payments", "escalations", "refunds", "approvals",
                 "shipments", "orders", "accounts"]
 
 
@@ -160,6 +160,7 @@ def reset_data(path=None):
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")  # lets Windows terminals print ₹
+    config.DB_PATH.unlink(missing_ok=True)  # start clean in case the tables changed
     reset_data()
     print(f"Created {config.DB_PATH.name} (today = {config.BUSINESS_DATE})\n")
     with connect() as conn:

@@ -49,10 +49,14 @@ CREATE TABLE IF NOT EXISTS approvals (
     rules_json       TEXT NOT NULL,
     idempotency_key  TEXT NOT NULL UNIQUE,
     status           TEXT NOT NULL DEFAULT 'pending'
-                     CHECK (status IN ('pending', 'approved', 'rejected')),
+                     CHECK (status IN ('pending', 'approved', 'rejected', 'expired')),
     created_at       TEXT NOT NULL,
     decided_at       TEXT
 ) STRICT;
+
+-- An order can have only one proposal waiting at a time.
+CREATE UNIQUE INDEX IF NOT EXISTS one_pending_approval_per_order
+    ON approvals(order_id) WHERE status = 'pending';
 
 CREATE TABLE IF NOT EXISTS refunds (
     id               TEXT PRIMARY KEY,
@@ -73,6 +77,14 @@ CREATE TABLE IF NOT EXISTS escalations (
     summary     TEXT NOT NULL,
     status      TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'closed')),
     created_at  TEXT NOT NULL
+) STRICT;
+
+-- Stands in for the payment provider's own records, outside our system.
+CREATE TABLE IF NOT EXISTS gateway_payments (
+    idempotency_key  TEXT PRIMARY KEY,
+    order_id         TEXT NOT NULL,
+    amount_paise     INTEGER NOT NULL CHECK (amount_paise > 0),
+    paid_at          TEXT NOT NULL
 ) STRICT;
 
 CREATE TABLE IF NOT EXISTS action_log (

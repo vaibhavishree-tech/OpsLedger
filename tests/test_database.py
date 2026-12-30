@@ -10,14 +10,6 @@ from app.money import format_rupees, to_paise
 from app.seed import reset_data
 
 
-@pytest.fixture
-def db(tmp_path):
-    """A fresh temporary database for each test, so your real one is untouched."""
-    path = tmp_path / "test.db"
-    reset_data(path)
-    return path
-
-
 def count(path, sql):
     with connect(path) as conn:
         return conn.execute(sql).fetchone()[0]

@@ -12,4 +12,5 @@ def to_paise(rupees: str) -> int:
 
 def format_rupees(paise: int) -> str:
     """Turn 99999 paise into "₹999.99"."""
-    return f"₹{Decimal(paise) / 100:,.2f}"
+    sign = "-" if paise < 0 else ""
+    return f"{sign}₹{Decimal(abs(paise)) / 100:,.2f}"

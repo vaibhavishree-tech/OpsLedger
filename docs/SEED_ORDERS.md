@@ -33,7 +33,7 @@ with today fixed at 31 December 2026. Phase 2 tests the eligibility engine again
 | ORD-2011 | defective | APPROVE | 3350 | WAR-1 | Defect, day 90 |
 | ORD-2012 | defective | ESCALATE | - | WAR-2 | Defect, day 91 |
 | ORD-2013 | change_of_mind | APPROVE | 4250 | ADD-1 | EU, day 15: no shipping refund |
-| ORD-2014 | change_of_mind | APPROVE | 25000 | REF-1 | Exactly 25,000 is allowed |
+| ORD-2014 | change_of_mind | APPROVE | 25000 | TIER-2 | Exactly 25,000 is allowed |
 | ORD-2015 | change_of_mind | APPROVE | 11600 | REG-1 | Enterprise in the EU |
 | ORD-2016 | change_of_mind | DENY | - | REF-4 | Refunded more than 90 days ago |
 | ORD-3001 | change_of_mind | DENY | - | REF-4 | Recent refund 1 for ACC-09 |

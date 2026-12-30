@@ -14,6 +14,11 @@
 | 10 | Escalation records and logs are saved without a click | They change no order, shipment or money, and failures must never go unreported |
 | 11 | Seed 25+ orders, not 25 records in total | Safest reading of the brief |
 | 12 | Injected text is ignored and normal policy applies | The 3 seeded injection orders are also ineligible, so all 3 end in refusal |
+| 13 | The refund executor has two steps: the agent can only prepare a refund, and a separate confirm step runs after a human click | Approval cannot be skipped by the model |
+| 14 | Eligibility is checked again at confirmation | The facts may have changed since the pop-up appeared |
+| 15 | The engine accepts only an order ID and a request type | A user cannot pass in a false tier, date or amount |
+| 16 | The refund is reserved in the database before the payment call | If the app stops midway, a second payment is still blocked |
+| 17 | Payment and carrier services are simulated | The brief needs failures we can trigger on demand |
 
 ## Known limits
 

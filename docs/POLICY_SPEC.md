@@ -32,8 +32,9 @@ the seed orders and the eval answers must all match it. All rules are fictional.
 - **REF-1** A change-of-mind return is allowed up to 30 days after delivery.
 - **REF-2** After day 14, a restocking fee of 10% of the item price applies.
 - **REF-3** Final-sale items cannot be returned for change of mind.
-- **REF-4** Each order can be refunded once only. Partial refunds are not offered.
+- **REF-4** Each order can be refunded once only. Partial refunds are not offered. If an earlier refund attempt is unresolved, escalate instead of paying again.
 - **REF-5** The original shipping fee is not refunded for change of mind.
+- **REF-6** Only a delivered order can be returned. Before delivery, the customer can ask to cancel instead.
 
 ### Refund Addendum (ADD), issued 5 December 2026
 - **ADD-1** For orders delivered on or after 10 December 2026, the restocking fee is 15%, not 10%.
@@ -53,17 +54,20 @@ the seed orders and the eval answers must all match it. All rules are fictional.
 - **WAR-2** From day 91 to day 365, a confirmed defect gets repair or replacement, not a refund. Escalate to the warranty team.
 - **WAR-3** If a claimed defect is not confirmed on the order record, escalate for inspection.
 - **WAR-4** After day 365 there is no warranty cover.
+- **WAR-5** A defect can be claimed only after delivery.
 
 ### Cancellation Policy (CAN)
 - **CAN-1** Before dispatch, cancelling gives a full refund including shipping.
 - **CAN-2** In transit, the shipment is cancelled first, then the item price is refunded. Shipping is not refunded.
 - **CAN-3** A delivered order cannot be cancelled. It must be handled as a return.
+- **CAN-4** If a shipment is already cancelled but no refund is recorded, escalate.
 
 ### Shipping and SLA (SHP)
 - **SHP-1** Standard delivery is promised within 7 days of dispatch, and express within 2 days.
 - **SHP-2** An order still undelivered more than 10 days after its promised date counts as lost and gets a full refund including shipping.
 - **SHP-3** Until then, a late order gets no automatic refund.
 - **SHP-4** If the record says delivered but the customer says it never arrived, escalate for investigation.
+- **SHP-5** An order that has not been dispatched is not lost. The customer can ask to cancel instead.
 
 ### Fraud Escalation (FRD)
 - **FRD-1** A refund above 25,000 rupees needs manual review.
