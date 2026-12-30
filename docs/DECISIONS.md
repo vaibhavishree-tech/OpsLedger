@@ -4,7 +4,7 @@
 |---|---|---|
 | 1 | Python and FastAPI serve both the API and one plain HTML page | One app and one deployment |
 | 2 | SQLite, using its FTS5 extension for keyword search | No extra database or search service |
-| 3 | Host on Render's free plan and reseed the database at startup | Free storage is temporary, so a restart returns the demo to a known state |
+| 3 | Host on Railway and load the demo data when the database is empty | A new deployment starts from a known state, and no database service is needed |
 | 4 | OpenRouter with one primary model and two fallbacks | One API key and protection from a model outage |
 | 5 | The LLM proposes; backend code decides and executes | A confused or tricked model cannot move money |
 | 6 | "Today" is fixed at 31 December 2026 | Refund windows and eval answers never drift |
@@ -44,13 +44,15 @@
 | 40 | Corrections for the model go in the system message | As a chat message, a user could have faked one |
 | 41 | Security tests assume the model is fully controlled by an attacker | Safety must not depend on the model refusing |
 | 42 | The model is told whether a pop-up is waiting, and a reply that gets this wrong is rejected | An eval passed while the agent called a failed refund "still waiting for your approval" |
+| 43 | DeepSeek V4.1 Flash is the primary model and GPT-6 Luna the first fallback | Three runs each of the same 15 cases: 45/45 against 39/45 |
 
 ## Known limits
 
 - The demo has no login, so any visitor can view the fictional orders.
-- A restart resets the demo data. A real system would use a persistent database.
+- A new deployment resets the demo data. A real system would use a persistent database.
 - Keyword search can miss unusual wording that shares no words with the policies.
 - An attack could still make the agent say something odd. It cannot change a decision, an amount or a payment.
 - The reply checks cover citations, amounts, percentages, day counts and claims of completed actions. They cannot judge every sentence.
 - Message limits are kept in memory, so the app must run as one process.
 - OpenRouter is a single point of failure for chat.
+- The model can give a wrong reason for a correct result. In one of the 69 replies in the final runs, it blamed the wrong rule for a failed refund.
